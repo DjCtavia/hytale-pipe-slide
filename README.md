@@ -57,6 +57,16 @@ The main numbers are in [`SlideConfig.java`](src/main/java/dev/pipeslide/SlideCo
 | `MAX_SPEED` | 18 | Fastest speed, in blocks per second |
 | `CENTRE_PULL` | 6 | How strongly you are brought back to the middle of the pipe |
 
+## Debug a slide
+
+The mod writes nothing to the server log by default. While developing, type this in the server console to see when each slide starts and ends, and the player's ping:
+
+```text
+log PipeSlide --level=FINE
+```
+
+It lasts until the server restarts. Use `--level=INFO` to turn it off again.
+
 ## How it works
 
 When a player touches a pipe, the server follows the connected blocks and turns them into a path. Then, on every tick, it sends the player a small push along that path.

@@ -11,7 +11,8 @@ public record PipeSpot(
     private static final double FLAT = 0.001;
 
     public boolean canStartSlide() {
-        return distance <= SlideConfig.START_DISTANCE && !isPastEnd;
+        boolean isTooHigh = -toPipe.y() > SlideConfig.START_HEIGHT;
+        return distance <= SlideConfig.START_DISTANCE && !isTooHigh && !isPastEnd;
     }
 
     public boolean endsSlide() {

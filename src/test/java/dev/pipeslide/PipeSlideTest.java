@@ -1,8 +1,10 @@
 package dev.pipeslide;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.joml.Vector3d;
@@ -25,6 +27,18 @@ class PipeSlideTest {
         assertEquals(1, copy.recentPushes().size());
     }
 
+    // Beside the second part of a U-turn, which only the remembered distance tells from the first.
+    @Test
+    void cloneRemembersHowFarAlongThePlayerIs() {
+        PipeSlide slide = new PipeSlide(new PipePath(List.of(new Vector3d(), new Vector3d(0, 0, 40),
+                new Vector3d(1, 0, 40), new Vector3d(1, 0, 0))), 12);
+        slide.follow(new Vector3d(1, 0, 20));
+
+        PipeSlide copy = (PipeSlide) slide.clone();
+
+        assertEquals(61, copy.follow(new Vector3d(0.4, 0, 20)).distanceAlong(), 1e-9);
+    }
+
     @Test
     void leavingThePipeKeepsThePlayersVelocity() {
         assertEquals(new Vector3d(18, -2, 1), slide().exitVelocity(new Vector3d(18, -2, 1), false));
@@ -33,6 +47,32 @@ class PipeSlideTest {
     @Test
     void jumpingOffKeepsOnlyTheHorizontalVelocity() {
         assertEquals(new Vector3d(18, 0, 1), slide().exitVelocity(new Vector3d(18, 10, 1), true));
+    }
+
+    // Holding the player at the height of the pipe replaces their upward speed, so it undoes a jump
+    // made at any time since the hold was sent, up to a round trip ago.
+    @Test
+    void aJumpIsUndoneByAHoldSentUpToARoundTripAgo() {
+        PipeSlide slide = slide();
+        assertFalse(slide.isJumpUndone(0.2));
+
+        slide.countHold(true, 0.04);
+        assertTrue(slide.isJumpUndone(0));
+
+        slide.countHold(false, 0.15);
+        assertTrue(slide.isJumpUndone(0.2));
+        assertFalse(slide.isJumpUndone(0));
+    }
+
+    @Test
+    void aJumpIsReportedOnce() {
+        PipeSlide slide = slide();
+        assertFalse(slide.takeJump());
+
+        slide.rememberJump();
+
+        assertTrue(slide.takeJump());
+        assertFalse(slide.takeJump());
     }
 
     private static PipeSlide slide() {

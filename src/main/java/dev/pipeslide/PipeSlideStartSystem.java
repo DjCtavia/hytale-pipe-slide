@@ -6,7 +6,6 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
-import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.entity.entities.player.movement.MovementManager;
 import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.HeadRotation;
@@ -23,12 +22,10 @@ import org.joml.Vector3ic;
 /** Starts a slide when a player who is not sliding reaches a pipe. */
 public final class PipeSlideStartSystem extends EntityTickingSystem<EntityStore> {
 
-    private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
-
     private final Query<EntityStore> query = Query.and(PlayerRef.getComponentType(),
             TransformComponent.getComponentType(), HeadRotation.getComponentType(),
             Velocity.getComponentType(), MovementStatesComponent.getComponentType(),
-            MovementManager.getComponentType(), Query.not(PipeSlide.TYPE));
+            MovementManager.getComponentType(), Query.not(PipeSlide.TYPE), Query.not(SlideCooldown.TYPE));
 
     @Nonnull
     @Override
@@ -73,7 +70,8 @@ public final class PipeSlideStartSystem extends EntityTickingSystem<EntityStore>
         commandBuffer.addComponent(entity, PipeSlide.TYPE, new PipeSlide(path, speed));
         SlideAnimation.start(entity, commandBuffer);
         WalkingKeys.disable(player, chunk.getComponent(index, MovementManager.getComponentType()));
-        LOGGER.atInfo().log("Slide of %s started on a pipe of %.1f blocks at %.0f blocks per second, "
-                + "round trip %.3f s", player.getUsername(), path.length(), speed, roundTripSeconds);
+        PipeSlidePlugin.DEBUG_LOG.atFine().log("Slide of %s started on a pipe of %.1f blocks "
+                + "at %.0f blocks per second, round trip %.3f s",
+                player.getUsername(), path.length(), speed, roundTripSeconds);
     }
 }

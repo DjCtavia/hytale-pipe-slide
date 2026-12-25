@@ -22,6 +22,14 @@ class PipeSpotTest {
         assertFalse(spotAt(5, 0, 2).canStartSlide());
     }
 
+    // Otherwise the pipe seems to pull players down out of the air.
+    @Test
+    void aSlideStartsOnLandingRatherThanInTheAir() {
+        assertFalse(spotAt(5, 0.5, 0).canStartSlide());
+        assertTrue(spotAt(5, 0.2, 0).canStartSlide());
+        assertTrue(spotAt(5, -0.5, 0).canStartSlide());
+    }
+
     @Test
     void noSlideStartsAtTheVeryEnd() {
         assertFalse(spotAt(10, 0, 0).canStartSlide());

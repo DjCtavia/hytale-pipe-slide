@@ -30,11 +30,23 @@ public final class SlideConfig {
     /** Furthest from the pipe a slide can start, in blocks. */
     public static final double START_DISTANCE = 0.6;
 
+    /** Highest above the pipe a slide can start, in blocks. A player on the stairs of a slope is up to 0.33 above. */
+    public static final double START_HEIGHT = 0.4;
+
+    /** After jumping off, a player cannot slide for a round trip and this long, in seconds. */
+    public static final double JUMP_COOLDOWN_SECONDS = 0.2;
+
     /**
      * Distance from the pipe at which a slide ends, in blocks. Leaves room to come back after going wide
      * in a corner: when the round trip jumped from 0.21 to 0.35 s there, the player went 1.5 blocks wide.
      */
     public static final double FALL_OFF_DISTANCE = 2.5;
+
+    /**
+     * How far around the expected spot a sliding player is looked for, in blocks along the pipe. They move
+     * less than 1 block per tick.
+     */
+    public static final double SEARCH_REACH = 4;
 
     /**
      * Longest round trip with which a player can slide, in seconds. Beyond it, late pushes keep moving

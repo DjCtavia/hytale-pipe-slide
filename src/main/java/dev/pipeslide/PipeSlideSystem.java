@@ -6,7 +6,6 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.tick.EntityTickingSystem;
-import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.protocol.ChangeVelocityType;
 import com.hypixel.hytale.server.core.entity.entities.player.movement.MovementManager;
 import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
@@ -20,8 +19,6 @@ import org.joml.Vector3d;
 
 /** Pushes a sliding player along the pipe, faster each tick up to the limit, until the slide ends. */
 public final class PipeSlideSystem extends EntityTickingSystem<EntityStore> {
-
-    private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
 
     // Never modified after creation.
     private static final VelocityConfig PUSH_CONFIG =
@@ -44,35 +41,30 @@ public final class PipeSlideSystem extends EntityTickingSystem<EntityStore> {
             @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer) {
         PipeSlide slide = chunk.getComponent(index, PipeSlide.TYPE);
         TransformComponent transform = chunk.getComponent(index, TransformComponent.getComponentType());
-        PipeSpot spot = slide.path().nearest(transform.getPosition());
+        PipeSpot spot = slide.follow(transform.getPosition());
         Velocity velocity = chunk.getComponent(index, Velocity.getComponentType());
         PlayerRef player = chunk.getComponent(index, PlayerRef.getComponentType());
-        boolean isJumping = chunk.getComponent(index, MovementStatesComponent.getComponentType())
+        boolean isJumping = slide.takeJump() || chunk.getComponent(index, MovementStatesComponent.getComponentType())
                 .getMovementStates().jumping;
         double roundTripSeconds = PlayerPing.roundTripSeconds(player);
         if (isJumping || spot.endsSlide() || PlayerPing.isTooSlowToSlide(roundTripSeconds)) {
-            velocity.addInstruction(slide.exitVelocity(velocity.getClientVelocity(), isJumping),
-                    EXIT_CONFIG, ChangeVelocityType.Set);
-            WalkingKeys.enable(player, chunk.getComponent(index, MovementManager.getComponentType()));
-            Ref<EntityStore> entity = chunk.getReferenceTo(index);
-            commandBuffer.removeComponent(entity, PipeSlide.TYPE);
-            SlideAnimation.stop(entity, commandBuffer);
-            LOGGER.atInfo().log("Slide of %s ended %s, %.1f blocks along the pipe, %.1f blocks from it, "
-                    + "round trip %.3f s", player.getUsername(), isJumping ? "by a jump" : "without a jump",
-                    spot.distanceAlong(), spot.distance(), roundTripSeconds);
+            end(isJumping, spot, roundTripSeconds, index, chunk, commandBuffer);
             return;
         }
 
         slide.pipeDirection().set(spot.direction());
-        accelerate(slide, player, dtSeconds);
+        slide.setSpeedBlocksPerSecond(
+                SlideSpeed.nextSpeed(slide.speedBlocksPerSecond(), dtSeconds, SlideConfig.MAX_SPEED));
         // The push arrives late, so it is aimed from where the player will be by then.
-        PipeSpot aimSpot = slide.path().nearest(slide.predictPosition(transform.getPosition()));
+        PipeSpot aimSpot = slide.aim(transform.getPosition());
         Vector3d push = aimSpot.slideVelocity(slide.speedBlocksPerSecond(), slide.pushVelocity());
         // A push with a config leaves the falling speed alone, so a player going wide in a corner would
         // drop beside the narrow bar, or bump into every stair of a slope. One without a config replaces it.
         // Only sent where the bar does not carry the player: on the bar it makes them hop, and it would
         // cancel a jump.
-        if (!spot.isCarriedByPipe() || !spot.runsLike(aimSpot) || spot.isSloped()) {
+        boolean needsHold = !spot.isCarriedByPipe() || !spot.runsLike(aimSpot) || spot.isSloped();
+        slide.countHold(needsHold, dtSeconds);
+        if (needsHold) {
             velocity.addInstruction(slide.holdVelocity(), null, ChangeVelocityType.Set);
         }
         slide.recentPushes().add(push, dtSeconds);
@@ -83,14 +75,29 @@ public final class PipeSlideSystem extends EntityTickingSystem<EntityStore> {
         velocity.addInstruction(push, PUSH_CONFIG, ChangeVelocityType.Set);
     }
 
-    private static void accelerate(PipeSlide slide, PlayerRef player, float dtSeconds) {
-        double before = slide.speedBlocksPerSecond();
-        double after = SlideSpeed.nextSpeed(before, dtSeconds, SlideConfig.MAX_SPEED);
-        slide.setSpeedBlocksPerSecond(after);
-        // One line per whole block per second gained, not one per tick.
-        if ((int) after != (int) before) {
-            LOGGER.atInfo().log("Slide speed of %s %.0f blocks per second", player.getUsername(), Math.floor(after));
+    private static void end(boolean isJumping, PipeSpot spot, double roundTripSeconds, int index,
+            ArchetypeChunk<EntityStore> chunk, CommandBuffer<EntityStore> commandBuffer) {
+        PipeSlide slide = chunk.getComponent(index, PipeSlide.TYPE);
+        Velocity velocity = chunk.getComponent(index, Velocity.getComponentType());
+        PlayerRef player = chunk.getComponent(index, PlayerRef.getComponentType());
+        Ref<EntityStore> entity = chunk.getReferenceTo(index);
+        MovementManager movement = chunk.getComponent(index, MovementManager.getComponentType());
+        if (isJumping) {
+            commandBuffer.addComponent(entity, SlideCooldown.TYPE, SlideCooldown.afterJump(roundTripSeconds));
+            if (slide.isJumpUndone(roundTripSeconds)) {
+                velocity.addInstruction(slide.jumpVelocity(movement.getSettings().jumpForce),
+                        null, ChangeVelocityType.Set);
+            }
         }
+        velocity.addInstruction(slide.exitVelocity(velocity.getClientVelocity(), isJumping),
+                EXIT_CONFIG, ChangeVelocityType.Set);
+        WalkingKeys.enable(player, movement);
+        commandBuffer.removeComponent(entity, PipeSlide.TYPE);
+        SlideAnimation.stop(entity, commandBuffer);
+        PipeSlidePlugin.DEBUG_LOG.atFine().log("Slide of %s ended %s, %.1f blocks along the pipe, "
+                + "%.1f blocks from it, round trip %.3f s",
+                player.getUsername(), isJumping ? "by a jump" : "without a jump",
+                spot.distanceAlong(), spot.distance(), roundTripSeconds);
     }
 
     private static VelocityConfig resistance(float onGround, float inAir) {

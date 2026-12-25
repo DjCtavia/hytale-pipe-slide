@@ -14,6 +14,9 @@ public final class PipeSlide implements Component<EntityStore> {
 
     private final PipePath path;
     private double speedBlocksPerSecond;
+    private double distanceAlong;
+    private double secondsSinceHold = Double.MAX_VALUE;
+    private boolean hasJumped;
     // Reused every tick for the push, to avoid creating a vector each time.
     private final Vector3d pushVelocity = new Vector3d();
     // Reused every tick, like the push.
@@ -61,6 +64,19 @@ public final class PipeSlide implements Component<EntityStore> {
         this.speedBlocksPerSecond = speedBlocksPerSecond;
     }
 
+    /** The spot of the pipe nearest to the player. Remembered, to look around it the next time. */
+    public PipeSpot follow(Vector3dc realPosition) {
+        PipeSpot spot = path.nearestAround(realPosition, distanceAlong);
+        distanceAlong = spot.distanceAlong();
+        return spot;
+    }
+
+    /** The spot of the pipe nearest to where the player will be once they have felt the recent pushes. */
+    public PipeSpot aim(Vector3dc realPosition) {
+        double blocksToCome = speedBlocksPerSecond * recentPushes.durationSeconds();
+        return path.nearestAround(predictPosition(realPosition), distanceAlong + blocksToCome);
+    }
+
     public Vector3d pushVelocity() {
         return pushVelocity;
     }
@@ -68,6 +84,32 @@ public final class PipeSlide implements Component<EntityStore> {
     /** The vertical speed that keeps the player at the height of the pipe, taken from the current push. */
     public Vector3d holdVelocity() {
         return holdVelocity.set(0, pushVelocity.y + SlideConfig.GRAVITY_LIFT, 0);
+    }
+
+    public void rememberJump() {
+        hasJumped = true;
+    }
+
+    /** Whether the player jumped since the last call. */
+    public boolean takeJump() {
+        boolean result = hasJumped;
+        hasJumped = false;
+        return result;
+    }
+
+    /** To call on every tick, with whether the hold was sent. */
+    public void countHold(boolean isSent, double dtSeconds) {
+        secondsSinceHold = isSent ? 0 : secondsSinceHold + dtSeconds;
+    }
+
+    /** Whether a hold may have reached the player after they jumped, and taken their upward speed. */
+    public boolean isJumpUndone(double roundTripSeconds) {
+        return secondsSinceHold <= roundTripSeconds;
+    }
+
+    /** Gives a jump its upward speed back. Reuses the hold. */
+    public Vector3d jumpVelocity(double jumpBlocksPerSecond) {
+        return holdVelocity.set(0, jumpBlocksPerSecond, 0);
     }
 
     /** The last push: the player's own velocity, so that they keep their momentum. Reuses the push. */
@@ -81,13 +123,15 @@ public final class PipeSlide implements Component<EntityStore> {
     }
 
     /** Where the player will be once they have felt the recent pushes. */
-    public Vector3d predictPosition(Vector3dc realPosition) {
+    private Vector3d predictPosition(Vector3dc realPosition) {
         return recentPushes.addMovementTo(predictedPosition.set(realPosition));
     }
 
     @Override
     public Component<EntityStore> clone() {
         // The path never changes once built, so both copies can share it.
-        return new PipeSlide(path, speedBlocksPerSecond, recentPushes.copy());
+        PipeSlide copy = new PipeSlide(path, speedBlocksPerSecond, recentPushes.copy());
+        copy.distanceAlong = distanceAlong;
+        return copy;
     }
 }

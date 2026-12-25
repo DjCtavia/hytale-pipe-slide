@@ -1,11 +1,15 @@
 package dev.pipeslide;
 
+import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 
 import javax.annotation.Nonnull;
 
 public class PipeSlidePlugin extends JavaPlugin {
+
+    /** For development: silent on a server until its level is set to FINE. */
+    static final HytaleLogger DEBUG_LOG = HytaleLogger.get("PipeSlide");
 
     public PipeSlidePlugin(@Nonnull JavaPluginInit init) {
         super(init);
@@ -17,8 +21,12 @@ public class PipeSlidePlugin extends JavaPlugin {
         PipeSlide.TYPE = getEntityStoreRegistry().registerComponent(PipeSlide.class, () -> {
             throw new UnsupportedOperationException("A PipeSlide can only be created with a path");
         });
+        SlideCooldown.TYPE = getEntityStoreRegistry().registerComponent(SlideCooldown.class,
+                () -> SlideCooldown.afterJump(0));
         getEntityStoreRegistry().registerSystem(new PipeSlideStartSystem());
+        getEntityStoreRegistry().registerSystem(new JumpWatchSystem());
         getEntityStoreRegistry().registerSystem(new PipeSlideSystem());
+        getEntityStoreRegistry().registerSystem(new SlideCooldownSystem());
         getEntityStoreRegistry().registerSystem(new SlidePoseSystem());
         getEntityStoreRegistry().registerSystem(new SlidePoseEndSystem());
     }
