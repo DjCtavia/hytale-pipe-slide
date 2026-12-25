@@ -118,8 +118,9 @@
       }
     },
     "ConnectedBlockRuleSet": {
-      "Type": "Patterned",
+      "Type": "PipeSlide",
       "RuleSetId": "PipeSlide_Pipe",
+      "BarTop": 0.64,
       "TemplatedShapes": {
         "Straight": {
           "State": "default"

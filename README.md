@@ -46,6 +46,10 @@ To craft them, use the **Tinkering** tab of a **level 2** Workbench, where the r
 
 To try a ready-made track, open `/prefab list` and pick `PipeSlide/TestTrack`.
 
+## Make your own pipe
+
+Any asset pack can add pipes with their own look, height and corners, without Java. See [the guide](docs/make-your-own-pipe.md).
+
 ## Build it yourself
 
 You only need [Java 25](https://adoptium.net/). On Windows, write `gradlew.bat` instead of `./gradlew`.

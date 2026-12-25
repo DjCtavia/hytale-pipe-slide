@@ -1,7 +1,6 @@
 package dev.pipeslide;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.Rotation;
@@ -50,16 +49,6 @@ class PipeSidesTest {
     }
 
     @Test
-    void theSmoothPipeIsOpenOnTheSameSides() {
-        assertSides(PipeSides.SMOOTH_STRAIGHT, Rotation.Ninety, WEST, EAST);
-        assertSides(PipeSides.SMOOTH_CORNER, Rotation.Ninety, EAST, NORTH);
-        assertSides(PipeSides.SMOOTH_SLOPE, Rotation.None, above(NORTH), SOUTH);
-        assertSides(PipeSides.SMOOTH_DIAGONAL, Rotation.Ninety, NORTH_WEST, SOUTH_EAST);
-        assertSides(PipeSides.SMOOTH_HALF_TURN_LEFT, Rotation.None, SOUTH, NORTH_WEST);
-        assertSides(PipeSides.SMOOTH_HALF_TURN_RIGHT, Rotation.None, SOUTH, NORTH_EAST);
-    }
-
-    @Test
     void aDiagonalLeadsToTheBlocksThatTouchItsCorners() {
         assertSides(PipeSides.DIAGONAL, Rotation.None, NORTH_EAST, SOUTH_WEST);
         assertSides(PipeSides.DIAGONAL, Rotation.Ninety, NORTH_WEST, SOUTH_EAST);
@@ -69,7 +58,7 @@ class PipeSidesTest {
     void theHighEndOfADiagonalSlopeLeadsToTheBlockAbove() {
         assertSides(PipeSides.DIAGONAL_SLOPE, Rotation.None, above(NORTH_EAST), SOUTH_WEST);
         assertSides(PipeSides.DIAGONAL_SLOPE, Rotation.Ninety, above(NORTH_WEST), SOUTH_EAST);
-        assertSides(PipeSides.SMOOTH_DIAGONAL_SLOPE, Rotation.OneEighty, above(SOUTH_WEST), NORTH_EAST);
+        assertSides(PipeSides.DIAGONAL_SLOPE, Rotation.OneEighty, above(SOUTH_WEST), NORTH_EAST);
     }
 
     @Test
@@ -83,27 +72,26 @@ class PipeSidesTest {
     // The south and the north-east are 135 degrees apart: halfway is 22.5 degrees south of east.
     @Test
     void theDistanceOfACornerDoesNotChooseTheSide() {
-        PipeSides halfTurn = PipeSides.of(PipeSides.HALF_TURN_RIGHT, RotationTuple.NONE);
+        PipeSides halfTurn = PipeSides.of(PipeSides.HALF_TURN_RIGHT, RotationTuple.NONE, 0.64, 0);
 
         assertEquals(SOUTH, halfTurn.towards(new Vector3d(0.917, 0, 0.4)));
         assertEquals(NORTH_EAST, halfTurn.towards(new Vector3d(0.94, 0, 0.34)));
     }
 
     @Test
-    void onlyTheCornerOfTheSmoothPipeIsSmooth() {
-        assertTrue(PipeSides.of(PipeSides.SMOOTH_CORNER, RotationTuple.NONE).isSmoothCorner());
-        assertFalse(PipeSides.of(PipeSides.SMOOTH_STRAIGHT, RotationTuple.NONE).isSmoothCorner());
-        assertFalse(PipeSides.of(PipeSides.CORNER, RotationTuple.NONE).isSmoothCorner());
+    void onlyACornerIsCut() {
+        assertEquals(0.25, PipeSides.of(PipeSides.CORNER, RotationTuple.NONE, 0.64, 0.25).cornerCut());
+        assertEquals(0, PipeSides.of(PipeSides.HALF_TURN_LEFT, RotationTuple.NONE, 0.64, 0.25).cornerCut());
     }
 
     @Test
-    void anyOtherBlockHasNoOpenSides() {
-        assertTrue(PipeSides.of("Rock_Stone", RotationTuple.NONE).isNone());
+    void aShapeThatIsNotOursHasNoOpenSides() {
+        assertTrue(PipeSides.of("Tee", RotationTuple.NONE, 0.64, 0).isNone());
     }
 
     @Test
     void thePlayerLeavesByTheSideTheyLookTowards() {
-        PipeSides corner = PipeSides.of(PipeSides.CORNER, RotationTuple.NONE);
+        PipeSides corner = PipeSides.of(PipeSides.CORNER, RotationTuple.NONE, 0.64, 0);
 
         assertEquals(SOUTH, corner.towards(new Vector3d(0.2, -0.9, 0.5)));
         assertEquals(EAST, corner.towards(new Vector3d(0.2, 0, -0.9)));
@@ -112,14 +100,14 @@ class PipeSidesTest {
     // Looking down must not favour the low end of a slope.
     @Test
     void lookingUpOrDownDoesNotChooseTheSide() {
-        PipeSides slope = PipeSides.of(PipeSides.SLOPE, RotationTuple.NONE);
+        PipeSides slope = PipeSides.of(PipeSides.SLOPE, RotationTuple.NONE, 0.64, 0);
 
         assertEquals(above(NORTH), slope.towards(new Vector3d(0, -0.9, -0.1)));
         assertEquals(SOUTH, slope.towards(new Vector3d(0, 0.9, 0.1)));
     }
 
-    private static void assertSides(String blockTypeId, Rotation yaw, Vector3ic... expected) {
-        List<Vector3ic> sides = PipeSides.of(blockTypeId, RotationTuple.of(yaw, Rotation.None)).open();
+    private static void assertSides(String shape, Rotation yaw, Vector3ic... expected) {
+        List<Vector3ic> sides = PipeSides.of(shape, RotationTuple.of(yaw, Rotation.None), 0.64, 0).open();
 
         assertEquals(2, sides.size());
         assertEquals(Set.of(expected), Set.copyOf(sides));

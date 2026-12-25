@@ -39,20 +39,20 @@ class ConnectedPipesTest {
     @Test
     void aSmoothCornerIsCut() {
         place(0, 0, 1, PipeSides.STRAIGHT, Rotation.None);
-        place(0, 0, 0, PipeSides.SMOOTH_CORNER, Rotation.None);
+        placeCutCorner(0, 0, 0, Rotation.None);
         place(1, 0, 0, PipeSides.STRAIGHT, Rotation.Ninety);
 
         assertPoints(pointsFrom(0, 0, 1, NORTH), new Vector3d(0.5, 0.64, 2), new Vector3d(0.5, 0.64, 0.75),
                 new Vector3d(0.75, 0.64, 0.5), new Vector3d(2, 0.64, 0.5));
     }
 
-    // Two blocks of a diagonal only touch by a corner. Here one is a smooth pipe.
+    // Two blocks of a diagonal only touch by a corner.
     @Test
     void aDiagonalIsOneStraightLineBetweenTwoHalfTurns() {
         place(0, 0, 4, PipeSides.STRAIGHT, Rotation.None);
         place(0, 0, 3, PipeSides.HALF_TURN_RIGHT, Rotation.None);
         place(1, 0, 2, PipeSides.DIAGONAL, Rotation.None);
-        place(2, 0, 1, PipeSides.SMOOTH_DIAGONAL, Rotation.OneEighty);
+        place(2, 0, 1, PipeSides.DIAGONAL, Rotation.OneEighty);
         place(3, 0, 0, PipeSides.HALF_TURN_LEFT, Rotation.Ninety);
         place(4, 0, 0, PipeSides.STRAIGHT, Rotation.Ninety);
 
@@ -90,9 +90,9 @@ class ConnectedPipesTest {
     @Test
     void bothKindsOfCornersJoinInOneRing() {
         place(0, 0, 0, PipeSides.CORNER, Rotation.None);
-        place(1, 0, 0, PipeSides.SMOOTH_CORNER, Rotation.TwoSeventy);
+        placeCutCorner(1, 0, 0, Rotation.TwoSeventy);
         place(1, 0, 1, PipeSides.CORNER, Rotation.OneEighty);
-        place(0, 0, 1, PipeSides.SMOOTH_CORNER, Rotation.Ninety);
+        placeCutCorner(0, 0, 1, Rotation.Ninety);
 
         assertPoints(pointsFrom(0, 0, 0, EAST), new Vector3d(0.5, 0.64, 1), new Vector3d(0.5, 0.64, 0.5),
                 new Vector3d(1.25, 0.64, 0.5), new Vector3d(1.5, 0.64, 0.75), new Vector3d(1.5, 0.64, 1.5),
@@ -203,6 +203,46 @@ class ConnectedPipesTest {
     }
 
     @Test
+    void thePathRunsAlongTheTopOfTheBar() {
+        place(0, 0, 1, PipeSides.STRAIGHT, Rotation.None, 0.9);
+        place(0, 0, 0, PipeSides.SLOPE, Rotation.None, 0.9);
+
+        assertPoints(pointsFrom(0, 0, 1, NORTH), new Vector3d(0.5, 0.9, 2), new Vector3d(0.5, 0.9, 1.35),
+                new Vector3d(0.5, 1.9, 0.35), new Vector3d(0.5, 1.9, 0));
+    }
+
+    @Test
+    void barsOfTwoHeightsJoin() {
+        place(0, 0, 1, PipeSides.STRAIGHT, Rotation.None, 0.64);
+        place(0, 0, 0, PipeSides.STRAIGHT, Rotation.None, 0.9);
+
+        assertPoints(pointsFrom(0, 0, 1, NORTH), new Vector3d(0.5, 0.64, 2), new Vector3d(0.5, 0.64, 1.5),
+                new Vector3d(0.5, 0.9, 0.5), new Vector3d(0.5, 0.9, 0));
+    }
+
+    // Both slopes end on the same edge, so the higher one decides.
+    @Test
+    void slopesOfTwoHeightsMakeOneClimb() {
+        place(0, 0, 1, PipeSides.SLOPE, Rotation.None, 0.64);
+        place(0, 1, 0, PipeSides.SLOPE, Rotation.None, 0.9);
+
+        assertPoints(pointsFrom(0, 0, 1, new Vector3i(0, 1, -1)), new Vector3d(0.5, 0.64, 2),
+                new Vector3d(0.5, 1.9, 1.35), new Vector3d(0.5, 2.9, 0.35), new Vector3d(0.5, 2.9, 0));
+    }
+
+    @Test
+    void aRingWithBarsOfTwoHeightsIsStillClosed() {
+        place(0, 0, 0, PipeSides.CORNER, Rotation.None, 0.9);
+        place(1, 0, 0, PipeSides.CORNER, Rotation.TwoSeventy);
+        place(1, 0, 1, PipeSides.CORNER, Rotation.OneEighty);
+        place(0, 0, 1, PipeSides.CORNER, Rotation.Ninety);
+
+        List<Vector3d> points = pointsFrom(0, 0, 0, EAST);
+
+        assertEquals(points.getFirst(), points.getLast());
+    }
+
+    @Test
     void aSideThePipeDoesNotHaveIsRejected() {
         place(0, 0, 0, PipeSides.STRAIGHT, Rotation.None);
 
@@ -215,9 +255,18 @@ class ConnectedPipesTest {
         place(0, 1, 0, PipeSides.STRAIGHT, Rotation.None);
     }
 
-    private void place(int x, int y, int z, String blockTypeId, Rotation yaw) {
+    private void place(int x, int y, int z, String shape, Rotation yaw) {
+        place(x, y, z, shape, yaw, 0.64);
+    }
+
+    private void place(int x, int y, int z, String shape, Rotation yaw, double barTop) {
         pipes.put(new Vector3i(x, y, z),
-                PipeSides.of(blockTypeId, RotationTuple.of(yaw, Rotation.None)));
+                PipeSides.of(shape, RotationTuple.of(yaw, Rotation.None), barTop, 0));
+    }
+
+    private void placeCutCorner(int x, int y, int z, Rotation yaw) {
+        pipes.put(new Vector3i(x, y, z),
+                PipeSides.of(PipeSides.CORNER, RotationTuple.of(yaw, Rotation.None), 0.64, 0.25));
     }
 
     private List<Vector3d> pointsFrom(int x, int y, int z, Vector3ic side) {

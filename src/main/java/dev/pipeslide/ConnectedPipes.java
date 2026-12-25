@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import org.joml.Vector3d;
-import org.joml.Vector3dc;
 import org.joml.Vector3i;
 import org.joml.Vector3ic;
 
@@ -34,7 +33,7 @@ public final class ConnectedPipes {
         List<Step> steps = new ArrayList<>();
         Set<Vector3ic> visited = new HashSet<>();
 
-        Step step = new Step(startPipe, startSides.other(startSide), startSide, startSides.isSmoothCorner());
+        Step step = new Step(startPipe, startSides.other(startSide), startSide, startSides);
         while (step != null && steps.size() < SlideConfig.MAX_PATH_PIPES && visited.add(step.pipe())) {
             steps.add(step);
             step = nextStep(step.pipe(), step.exitSide(), sidesAt);
@@ -53,10 +52,10 @@ public final class ConnectedPipes {
     private static Step stepTo(Vector3ic candidate, Vector3ic pipe, Vector3ic side,
             Function<Vector3ic, PipeSides> sidesAt) {
         PipeSides candidateSides = sidesAt.apply(candidate);
-        Vector3dc joint = PathPoints.edge(pipe, side);
+        Vector3ic joint = PathPoints.joint(pipe, side);
         for (Vector3ic entrySide : candidateSides.open()) {
-            if (PathPoints.edge(candidate, entrySide).equals(joint)) {
-                return new Step(candidate, entrySide, candidateSides.other(entrySide), candidateSides.isSmoothCorner());
+            if (PathPoints.joint(candidate, entrySide).equals(joint)) {
+                return new Step(candidate, entrySide, candidateSides.other(entrySide), candidateSides);
             }
         }
         return null;

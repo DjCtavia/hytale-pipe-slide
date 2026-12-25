@@ -41,7 +41,11 @@ final class PlacedPipes {
         if (blocks == null || blocks.getFiller(x, y, z) != 0) {
             return PipeSides.NONE;
         }
-        BlockType type = BlockType.getAssetMap().getAsset(blocks.get(x, y, z));
-        return type == null ? PipeSides.NONE : PipeSides.of(type.getId(), blocks.getRotation(x, y, z));
+        int typeIndex = blocks.get(x, y, z);
+        BlockType type = BlockType.getAssetMap().getAsset(typeIndex);
+        if (type == null || !(type.getConnectedBlockRuleSet() instanceof PipeRuleSet rules)) {
+            return PipeSides.NONE;
+        }
+        return rules.sidesOf(typeIndex, blocks.getRotation(x, y, z));
     }
 }

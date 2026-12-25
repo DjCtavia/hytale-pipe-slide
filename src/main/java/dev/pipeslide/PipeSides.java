@@ -7,31 +7,25 @@ import org.joml.Vector3i;
 import org.joml.Vector3ic;
 
 /**
- * Which sides of a pipe block lead to another pipe.
+ * Which sides of a pipe block lead to another pipe, and how the bar goes from one to the other.
  *
- * @param open           the two open sides, each as the step from the pipe to the block it leads to
- * @param isSmoothCorner whether the pipe cuts its corner at 45 degrees
+ * @param open      the two open sides, each as the step from the pipe to the block it leads to
+ * @param barTop    height of the top of the bar inside its block, in blocks
+ * @param cornerCut how far from the middle of the block the bar starts to turn, in blocks; 0 if it does not cut
  */
-public record PipeSides(List<Vector3ic> open, boolean isSmoothCorner) {
+public record PipeSides(List<Vector3ic> open, double barTop, double cornerCut) {
 
     /** The sides of any block that is not a pipe. */
-    public static final PipeSides NONE = new PipeSides(List.of(), false);
+    public static final PipeSides NONE = new PipeSides(List.of(), 0, 0);
 
-    // The game names the states of a block "*<block>_State_Definitions_<state>".
-    static final String STRAIGHT = "PipeSlide_Pipe";
-    static final String CORNER = "*PipeSlide_Pipe_State_Definitions_Corner";
-    static final String SLOPE = "*PipeSlide_Pipe_State_Definitions_Slope";
-    static final String DIAGONAL = "*PipeSlide_Pipe_State_Definitions_Diagonal";
-    static final String DIAGONAL_SLOPE = "*PipeSlide_Pipe_State_Definitions_DiagonalSlope";
-    static final String HALF_TURN_LEFT = "*PipeSlide_Pipe_State_Definitions_HalfTurnLeft";
-    static final String HALF_TURN_RIGHT = "*PipeSlide_Pipe_State_Definitions_HalfTurnRight";
-    static final String SMOOTH_STRAIGHT = "PipeSlide_Pipe_Smooth";
-    static final String SMOOTH_CORNER = "*PipeSlide_Pipe_Smooth_State_Definitions_Corner";
-    static final String SMOOTH_SLOPE = "*PipeSlide_Pipe_Smooth_State_Definitions_Slope";
-    static final String SMOOTH_DIAGONAL = "*PipeSlide_Pipe_Smooth_State_Definitions_Diagonal";
-    static final String SMOOTH_DIAGONAL_SLOPE = "*PipeSlide_Pipe_Smooth_State_Definitions_DiagonalSlope";
-    static final String SMOOTH_HALF_TURN_LEFT = "*PipeSlide_Pipe_Smooth_State_Definitions_HalfTurnLeft";
-    static final String SMOOTH_HALF_TURN_RIGHT = "*PipeSlide_Pipe_Smooth_State_Definitions_HalfTurnRight";
+    // The shapes of Server/Item/ConnectedBlockRuleSets/PipeSlide_Pipe.json.
+    static final String STRAIGHT = "Straight";
+    static final String CORNER = "Corner";
+    static final String SLOPE = "Slope";
+    static final String DIAGONAL = "Diagonal";
+    static final String DIAGONAL_SLOPE = "DiagonalSlope";
+    static final String HALF_TURN_LEFT = "HalfTurnLeft";
+    static final String HALF_TURN_RIGHT = "HalfTurnRight";
 
     // Hytale's axes: north is -Z, east is +X, south is +Z.
     private static final Vector3ic NORTH = new Vector3i(0, 0, -1);
@@ -43,18 +37,16 @@ public record PipeSides(List<Vector3ic> open, boolean isSmoothCorner) {
     private static final Vector3ic NORTH_WEST = new Vector3i(-1, 0, -1);
     private static final Vector3ic SOUTH_WEST = new Vector3i(-1, 0, 1);
 
-    /** The sides of a block, or {@link #NONE}. */
-    public static PipeSides of(String blockTypeId, RotationTuple rotation) {
-        // The same sides as in Server/Item/ConnectedBlockRuleSets/PipeSlide_Pipe.json.
-        return switch (blockTypeId) {
-            case STRAIGHT, SMOOTH_STRAIGHT -> rotated(NORTH, SOUTH, false, rotation);
-            case CORNER -> rotated(SOUTH, EAST, false, rotation);
-            case SMOOTH_CORNER -> rotated(SOUTH, EAST, true, rotation);
-            case SLOPE, SMOOTH_SLOPE -> rotated(NORTH_AND_UP, SOUTH, false, rotation);
-            case DIAGONAL, SMOOTH_DIAGONAL -> rotated(NORTH_EAST, SOUTH_WEST, false, rotation);
-            case DIAGONAL_SLOPE, SMOOTH_DIAGONAL_SLOPE -> rotated(NORTH_EAST_AND_UP, SOUTH_WEST, false, rotation);
-            case HALF_TURN_LEFT, SMOOTH_HALF_TURN_LEFT -> rotated(SOUTH, NORTH_WEST, false, rotation);
-            case HALF_TURN_RIGHT, SMOOTH_HALF_TURN_RIGHT -> rotated(SOUTH, NORTH_EAST, false, rotation);
+    /** The sides of a block that plays a shape, or {@link #NONE} for a shape that is not one of a pipe. */
+    static PipeSides of(String shape, RotationTuple rotation, double barTop, double cornerCut) {
+        return switch (shape) {
+            case STRAIGHT -> new PipeSides(rotated(NORTH, SOUTH, rotation), barTop, 0);
+            case CORNER -> new PipeSides(rotated(SOUTH, EAST, rotation), barTop, cornerCut);
+            case SLOPE -> new PipeSides(rotated(NORTH_AND_UP, SOUTH, rotation), barTop, 0);
+            case DIAGONAL -> new PipeSides(rotated(NORTH_EAST, SOUTH_WEST, rotation), barTop, 0);
+            case DIAGONAL_SLOPE -> new PipeSides(rotated(NORTH_EAST_AND_UP, SOUTH_WEST, rotation), barTop, 0);
+            case HALF_TURN_LEFT -> new PipeSides(rotated(SOUTH, NORTH_WEST, rotation), barTop, 0);
+            case HALF_TURN_RIGHT -> new PipeSides(rotated(SOUTH, NORTH_EAST, rotation), barTop, 0);
             default -> NONE;
         };
     }
@@ -84,9 +76,8 @@ public record PipeSides(List<Vector3ic> open, boolean isSmoothCorner) {
         return (side.x() * lookDirection.x() + side.z() * lookDirection.z()) / length;
     }
 
-    private static PipeSides rotated(Vector3ic oneSide, Vector3ic otherSide, boolean isSmoothCorner,
-            RotationTuple rotation) {
-        return new PipeSides(List.of(rotated(oneSide, rotation), rotated(otherSide, rotation)), isSmoothCorner);
+    private static List<Vector3ic> rotated(Vector3ic oneSide, Vector3ic otherSide, RotationTuple rotation) {
+        return List.of(rotated(oneSide, rotation), rotated(otherSide, rotation));
     }
 
     private static Vector3ic rotated(Vector3ic side, RotationTuple rotation) {
