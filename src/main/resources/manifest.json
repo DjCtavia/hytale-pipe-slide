@@ -1,0 +1,25 @@
+{
+    "Group": "PipeSlide",
+    "Name": "PipeSlide",
+    "Version": "0.0.0",
+    "Description": "Slide along pipes and gain speed.",
+    "Authors": [
+        {
+            "Name": "PipeSlide"
+        }
+    ],
+    "Website": "",
+    "DisabledByDefault": false,
+    "IncludesAssetPack": true,
+    "Dependencies": {
+        "Hytale:AssetModule": "*"
+    },
+    "OptionalDependencies": {
+        
+    },
+    "ServerVersion": ">=0.8.0 <0.9.0",
+    "Main": "dev.pipeslide.PipeSlidePlugin",
+    "UpdateChecker": {
+        "CurseForge": ""
+    }
+}

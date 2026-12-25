@@ -1,0 +1,44 @@
+package dev.pipeslide;
+
+import org.joml.Vector3d;
+import org.joml.Vector3dc;
+
+public record PipeSpot(
+        Vector3dc direction, Vector3dc toPipe, double distance, double distanceAlong, boolean isPastEnd) {
+
+    // The product of two directions of length 1 is 1 when they are equal; rounding needs some room.
+    private static final double SAME_DIRECTION = 0.999;
+    private static final double FLAT = 0.001;
+
+    public boolean canStartSlide() {
+        return distance <= SlideConfig.START_DISTANCE && !isPastEnd;
+    }
+
+    public boolean endsSlide() {
+        return distance > SlideConfig.FALL_OFF_DISTANCE || isPastEnd;
+    }
+
+    public boolean isCarriedByPipe() {
+        return distance <= SlideConfig.CARRIED_DISTANCE;
+    }
+
+    public boolean isSloped() {
+        return Math.abs(direction.y()) > FLAT;
+    }
+
+    /** Whether the pipe has the same direction at both spots, so no corner lies between them. */
+    public boolean runsLike(PipeSpot other) {
+        return direction.dot(other.direction) > SAME_DIRECTION;
+    }
+
+    /** Writes into {@code velocity} the speed along the pipe plus the pull back to it, and returns it. */
+    public Vector3d slideVelocity(double speedBlocksPerSecond, Vector3d velocity) {
+        velocity.set(direction).mul(speedBlocksPerSecond).fma(SlideConfig.CENTRE_PULL, toPipe);
+        if (isPastEnd) {
+            // A position predicted past the end must only be pulled sideways, or the slide would
+            // brake to a stop just before the real player gets there.
+            velocity.fma(-SlideConfig.CENTRE_PULL * toPipe.dot(direction), direction);
+        }
+        return velocity;
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "Parent": "super",
+  "AnimationSets": {
+    "PipeSlide_Balance": {
+      "Animations": [
+        {
+          "Animation": "Characters/Animations/PipeSlide/Balance.blockyanim",
+          "BlendingDuration": 0.2
+        }
+      ]
+    }
+  }
+}

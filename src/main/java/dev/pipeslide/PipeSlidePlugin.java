@@ -1,0 +1,25 @@
+package dev.pipeslide;
+
+import com.hypixel.hytale.server.core.plugin.JavaPlugin;
+import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
+
+import javax.annotation.Nonnull;
+
+public class PipeSlidePlugin extends JavaPlugin {
+
+    public PipeSlidePlugin(@Nonnull JavaPluginInit init) {
+        super(init);
+    }
+
+    @Override
+    protected void setup() {
+        // No codec, so a slide is never saved to disk. The supplier is unused: a slide needs a path.
+        PipeSlide.TYPE = getEntityStoreRegistry().registerComponent(PipeSlide.class, () -> {
+            throw new UnsupportedOperationException("A PipeSlide can only be created with a path");
+        });
+        getEntityStoreRegistry().registerSystem(new PipeSlideStartSystem());
+        getEntityStoreRegistry().registerSystem(new PipeSlideSystem());
+        getEntityStoreRegistry().registerSystem(new SlidePoseSystem());
+        getEntityStoreRegistry().registerSystem(new SlidePoseEndSystem());
+    }
+}

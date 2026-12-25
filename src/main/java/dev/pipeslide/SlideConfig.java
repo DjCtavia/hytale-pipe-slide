@@ -1,0 +1,64 @@
+package dev.pipeslide;
+
+/** Tuning numbers of a slide. */
+public final class SlideConfig {
+
+    /** Blocks per second. */
+    public static final double START_SPEED = 6;
+
+    /** Blocks per second, gained each second. */
+    public static final double ACCELERATION = 4;
+
+    /** Blocks per second. */
+    public static final double MAX_SPEED = 18;
+
+    /** Per second: multiplied by the distance to the pipe, in blocks, it gives the speed back towards it. */
+    public static final double CENTRE_PULL = 6;
+
+    /**
+     * Upward speed that makes up for gravity between two ticks, in blocks per second. Players were
+     * measured falling about 32 blocks per second faster each second, so about 1 per tick.
+     */
+    public static final double GRAVITY_LIFT = 1;
+
+    /** Further than this from the middle of the bar, in blocks, a player may no longer stand on it. */
+    public static final double CARRIED_DISTANCE = 0.3;
+
+    /** Upward speed from which a player counts as jumping up past the pipe, in blocks per second. */
+    public static final double RISING_SPEED = 1;
+
+    /** Furthest from the pipe a slide can start, in blocks. */
+    public static final double START_DISTANCE = 0.6;
+
+    /**
+     * Distance from the pipe at which a slide ends, in blocks. Leaves room to come back after going wide
+     * in a corner: when the round trip jumped from 0.21 to 0.35 s there, the player went 1.5 blocks wide.
+     */
+    public static final double FALL_OFF_DISTANCE = 2.5;
+
+    /**
+     * Longest round trip with which a player can slide, in seconds. Beyond it, late pushes keep moving
+     * the player long after they have left the pipe.
+     */
+    public static final double MAX_ROUND_TRIP_SECONDS = 0.5;
+
+    /** Pipes in one path at most, so that starting a slide on a huge pipe stays quick. */
+    public static final int MAX_PATH_PIPES = 256;
+
+    /** Pushes remembered at most: 2 seconds at 30 ticks per second. */
+    public static final int MAX_RECENT_PUSHES = 60;
+
+    // Resistances of a push: the closer to 1, the longer the client keeps the pushed velocity.
+
+    /** While sliding, so the push holds between ticks. */
+    public static final float SLIDE_RESISTANCE = 0.99f;
+
+    /** After a slide, in the air: the player keeps their momentum. */
+    public static final float EXIT_AIR_RESISTANCE = 0.99f;
+
+    /** After a slide, on the ground: the momentum dies out on landing. */
+    public static final float EXIT_GROUND_RESISTANCE = 0.5f;
+
+    private SlideConfig() {
+    }
+}

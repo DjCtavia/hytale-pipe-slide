@@ -1,0 +1,72 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.PipeSlide_Pipe.name",
+    "Description": "server.items.PipeSlide_Pipe.description"
+  },
+  "Icon": "Icons/ItemsGenerated/PipeSlide_Pipe.png",
+  "IconProperties": {
+    "Scale": 0.7,
+    "Rotation": [22.5, 45, 22.5],
+    "Translation": [0, -13.5]
+  },
+  "Categories": ["Blocks.Metal"],
+  "PlayerAnimationsId": "Block",
+  "BlockType": {
+    "Material": "Solid",
+    "DrawType": "Model",
+    "Opacity": "Semitransparent",
+    "CustomModel": "Blocks/PipeSlide/PipeSlide_Bar.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "Blocks/PipeSlide/PipeSlide_Bar_Texture.png"
+      }
+    ],
+    "HitboxType": "PipeSlide_Bar",
+    "VariantRotation": "NESW",
+    "State": {
+      "Definitions": {
+        "Slope": {
+          "CustomModel": "Blocks/PipeSlide/PipeSlide_Bar_Slope.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/PipeSlide/PipeSlide_Bar_Slope_Texture.png"
+            }
+          ],
+          "HitboxType": "PipeSlide_Bar_Slope"
+        },
+        "Corner": {
+          "CustomModel": "Blocks/PipeSlide/PipeSlide_Bar_Corner.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/PipeSlide/PipeSlide_Bar_Corner_Texture.png"
+            }
+          ],
+          "HitboxType": "PipeSlide_Bar_Corner"
+        }
+      }
+    },
+    "ConnectedBlockRuleSet": {
+      "Type": "Patterned",
+      "RuleSetId": "PipeSlide_Pipe",
+      "TemplatedShapes": {
+        "Straight": {
+          "State": "default"
+        },
+        "Corner": {
+          "State": "Corner"
+        },
+        "Slope": {
+          "State": "Slope"
+        }
+      }
+    },
+    "Gathering": {
+      "Breaking": {
+        "GatherType": "Rocks"
+      }
+    },
+    "BlockParticleSetId": "Metal",
+    "BlockSoundSetId": "Metal"
+  },
+  "ItemSoundSetId": "ISS_Items_Metal"
+}

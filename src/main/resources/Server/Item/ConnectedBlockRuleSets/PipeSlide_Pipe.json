@@ -1,0 +1,78 @@
+{
+  "Shapes": {
+    "Slope": {
+      "Type": "Templated",
+      "TemplateId": "Slope",
+      "FaceTags": {
+        "North": ["PipeSlideConnection"],
+        "South": ["PipeSlideConnection"]
+      }
+    },
+    "Straight": {
+      "Type": "Templated",
+      "TemplateId": "Straight",
+      "FaceTags": {
+        "North": ["PipeSlideConnection"],
+        "South": ["PipeSlideConnection"]
+      }
+    },
+    "Corner": {
+      "Type": "Templated",
+      "TemplateId": "Corner",
+      "FaceTags": {
+        "South": ["PipeSlideConnection"],
+        "East": ["PipeSlideConnection"]
+      }
+    }
+  },
+  "Patterns": [
+    {
+      "Rule": {
+        "Type": "FaceTag",
+        "PositionOffset": { "X": 0, "Y": 1, "Z": 0 },
+        "FaceTags": {
+          "North": ["PipeSlideConnection"]
+        },
+        "MatchType": "All"
+      },
+      "RotationTransforms": [{ "Yaw": "All" }],
+      "Output": { "ShapeId": "Slope" }
+    },
+    {
+      "Rule": {
+        "Type": "FaceTag",
+        "FaceTags": {
+          "North": ["PipeSlideConnection"],
+          "South": ["PipeSlideConnection"]
+        },
+        "MatchType": "All"
+      },
+      "RotationTransforms": [{}, { "Yaw": "Ninety" }],
+      "Output": { "ShapeId": "Straight" }
+    },
+    {
+      "Rule": {
+        "Type": "FaceTag",
+        "FaceTags": {
+          "South": ["PipeSlideConnection"],
+          "East": ["PipeSlideConnection"]
+        },
+        "MatchType": "All"
+      },
+      "RotationTransforms": [{ "Yaw": "All" }],
+      "Output": { "ShapeId": "Corner" }
+    },
+    {
+      "Rule": {
+        "Type": "FaceTag",
+        "FaceTags": {
+          "North": ["PipeSlideConnection"]
+        },
+        "MatchType": "All"
+      },
+      "RotationTransforms": [{ "Yaw": "All" }],
+      "Output": { "ShapeId": "Straight" }
+    }
+  ],
+  "UpdateMode": "UpdatePlaceUpdate"
+}
