@@ -2,6 +2,8 @@ name: Tests
 
 on:
   push:
+    # Not the tags, which the releases add.
+    branches: ['**']
   pull_request:
 
 permissions:
@@ -17,6 +19,9 @@ jobs:
           java-version: '25'
           distribution: temurin
       - uses: gradle/actions/setup-gradle@v5
+      - name: Check the version rules of the releases
+        working-directory: .github/scripts
+        run: python3 -m unittest release_test
       - name: Build the mod and run the tests
         run: ./gradlew build
       # Also after a failure: that is when the table matters most.
@@ -55,3 +60,10 @@ jobs:
           git add tests.svg
           git commit --quiet --message "Test results of ${GITHUB_SHA::7}"
           git push --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" test-results
+
+  release:
+    needs: test
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml

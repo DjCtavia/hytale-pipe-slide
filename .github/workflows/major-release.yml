@@ -1,0 +1,17 @@
+# Started by hand only: from 1.35.8 to 2.0.0. Its changes are the ones of every release since 1.0.0.
+name: Major release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      major: true

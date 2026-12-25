@@ -1,0 +1,77 @@
+# Builds the mod and publishes it, when something changed since the last release.
+# Started by tests.yml after each push to main, and by major-release.yml by hand.
+name: Release
+
+on:
+  workflow_call:
+    inputs:
+      major:
+        description: Go to the next major version, such as 2.0.0.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One at a time, so that two releases never pick the same version.
+concurrency: release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # Every commit and tag: the version comes from them.
+          fetch-depth: 0
+      - name: Find the version and list the changes
+        id: version
+        env:
+          MAJOR: ${{ inputs.major && '--major' || '' }}
+        run: |
+          mkdir release
+          version=$(python3 .github/scripts/release.py release/changes.md $MAJOR)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version to release: ${version:-none, nothing changed}" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v5
+        if: ${{ steps.version.outputs.version }}
+        with:
+          java-version: '25'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v5
+        if: ${{ steps.version.outputs.version }}
+      - name: Test and build the mod
+        if: ${{ steps.version.outputs.version }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          ./gradlew build "-Pversion=$VERSION"
+          cp "build/libs/PipeSlide-$VERSION.jar" release/
+      - uses: actions/upload-artifact@v7
+        if: ${{ steps.version.outputs.version }}
+        with:
+          name: release
+          path: release
+
+  # Apart from the build, so that only this small job may write to the repository.
+  publish:
+    needs: build
+    if: ${{ needs.build.outputs.version }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: release
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: >-
+          gh release create "$VERSION" "release/PipeSlide-$VERSION.jar"
+          --title "Pipe Slide $VERSION" --notes-file release/changes.md --target "$GITHUB_SHA"

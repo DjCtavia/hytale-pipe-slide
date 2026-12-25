@@ -22,8 +22,8 @@ A mod for the game [Hytale](https://hytale.com): build pipes, jump on, and slide
 
 You need a Hytale **0.8** server.
 
-1. Get the mod file by [building it](#build-it-yourself). There is no download yet.
-2. Put `PipeSlide-0.0.0.jar` in the `mods` folder of the server.
+1. Download the `.jar` file of the [latest release](https://github.com/DjCtavia/hytale-pipe-slide/releases/latest).
+2. Put it in the `mods` folder of the server.
 3. Restart the server.
 
 Players have nothing to install.
@@ -68,6 +68,19 @@ The first time, the server may ask you to sign in to your Hytale account. Then j
 GitHub runs the tests on every push, and redraws this table on every push to `main`. Click it to see the runs.
 
 A test class says which category it belongs to with a tag, such as `@Tag("Path")`. To run one category: `./gradlew test -Pcategory=Path`.
+
+## Releases
+
+Every push to `main` that passes the tests becomes a [release](https://github.com/DjCtavia/hytale-pipe-slide/releases), with the mod and the list of what changed. Versions follow [Semantic Versioning](https://semver.org), and the commits decide, written as [Conventional Commits](https://www.conventionalcommits.org):
+
+| Commits since the last release | From 1.2.3 to |
+|---|---|
+| At least one `feat` | 1.3.0 |
+| Only others, such as `fix` or `refactor` | 1.2.4 |
+
+A major version, such as 2.0.0, is only released by hand: open [Major release](https://github.com/DjCtavia/hytale-pipe-slide/actions/workflows/major-release.yml) and choose **Run workflow**. It lists everything since the major version before.
+
+A build on your computer is always version 0.0.0.
 
 ## Change how it feels
 
