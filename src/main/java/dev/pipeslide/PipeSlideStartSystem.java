@@ -58,19 +58,19 @@ public final class PipeSlideStartSystem extends EntityTickingSystem<EntityStore>
         PipeSides sides = PlacedPipes.sidesAt(pipe, chunks);
         Vector3ic side = sides.towards(head.getDirection());
         // This pipe alone first: the others are only followed when a slide does start.
-        PipeSpot startSpot = ConnectedPipes
-                .pathFrom(pipe, side, block -> block.equals(pipe) ? sides : PipeSides.NONE).nearest(position);
+        PipeSpot startSpot = PipeTrack
+                .from(pipe, side, block -> block.equals(pipe) ? sides : PipeSides.NONE).path().nearest(position);
         if (!startSpot.canStartSlide()) {
             return;
         }
-        PipePath path = ConnectedPipes.pathFrom(pipe, side, block -> PlacedPipes.sidesAt(block, chunks));
+        PipeTrack track = PipeTrack.from(pipe, side, block -> PlacedPipes.sidesAt(block, chunks));
         double speed = SlideSpeed.startSpeed(playerVelocity.dot(startSpot.direction()));
         Ref<EntityStore> entity = chunk.getReferenceTo(index);
-        commandBuffer.addComponent(entity, PipeSlide.TYPE, new PipeSlide(path, speed));
+        commandBuffer.addComponent(entity, PipeSlide.TYPE, new PipeSlide(track, speed));
         SlideAnimation.start(entity, commandBuffer);
         WalkingKeys.disable(player, chunk.getComponent(index, MovementManager.getComponentType()));
         PipeSlidePlugin.DEBUG_LOG.atFine().log("Slide of %s started on a pipe of %.1f blocks "
                 + "at %.0f blocks per second, round trip %.3f s",
-                player.getUsername(), path.length(), speed, roundTripSeconds);
+                player.getUsername(), track.path().length(), speed, roundTripSeconds);
     }
 }

@@ -3,8 +3,10 @@ package dev.pipeslide;
 import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import java.util.function.Function;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
+import org.joml.Vector3ic;
 
 /** Marks a player as sliding and holds the state of the slide. */
 public final class PipeSlide implements Component<EntityStore> {
@@ -12,7 +14,7 @@ public final class PipeSlide implements Component<EntityStore> {
     /** Set by the plugin's setup. */
     public static ComponentType<EntityStore, PipeSlide> TYPE;
 
-    private final PipePath path;
+    private PipeTrack track;
     private double speedBlocksPerSecond;
     private double distanceAlong;
     private double secondsSinceHold = Double.MAX_VALUE;
@@ -28,15 +30,15 @@ public final class PipeSlide implements Component<EntityStore> {
     private final Vector3d pipeDirection;
     private final SlidePose pose = new SlidePose();
 
-    public PipeSlide(PipePath path, double speedBlocksPerSecond) {
-        this(path, speedBlocksPerSecond, new RecentPushes(SlideConfig.MAX_RECENT_PUSHES));
+    PipeSlide(PipeTrack track, double speedBlocksPerSecond) {
+        this(track, speedBlocksPerSecond, new RecentPushes(SlideConfig.MAX_RECENT_PUSHES));
     }
 
-    private PipeSlide(PipePath path, double speedBlocksPerSecond, RecentPushes recentPushes) {
-        this.path = path;
+    private PipeSlide(PipeTrack track, double speedBlocksPerSecond, RecentPushes recentPushes) {
+        this.track = track;
         this.speedBlocksPerSecond = speedBlocksPerSecond;
         this.recentPushes = recentPushes;
-        this.pipeDirection = path.startDirection();
+        this.pipeDirection = track.path().startDirection();
     }
 
     public RecentPushes recentPushes() {
@@ -52,8 +54,8 @@ public final class PipeSlide implements Component<EntityStore> {
         return pose;
     }
 
-    public PipePath path() {
-        return path;
+    PipeTrack track() {
+        return track;
     }
 
     public double speedBlocksPerSecond() {
@@ -64,9 +66,31 @@ public final class PipeSlide implements Component<EntityStore> {
         this.speedBlocksPerSecond = speedBlocksPerSecond;
     }
 
+    /** Whether the known pipes end soon. A closed ring never ends. */
+    boolean isNearTheEnd() {
+        return !track.path().isRing() && blocksLeft() < SlideConfig.LOOK_FURTHER_DISTANCE;
+    }
+
+    /**
+     * Adds the pipes that follow, if there are any, always onwards: where the player looks does not matter.
+     * The first pipes are forgotten, so that an endless track does not grow for ever.
+     */
+    void lookFurther(Function<Vector3ic, PipeSides> sidesAt) {
+        if (!track.goesOn(sidesAt)) {
+            return;
+        }
+        PipeTrack lastPart = track.lastPart();
+        distanceAlong = lastPart.path().length() - blocksLeft();
+        track = lastPart.continued(sidesAt);
+    }
+
+    private double blocksLeft() {
+        return track.path().length() - distanceAlong;
+    }
+
     /** The spot of the pipe nearest to the player. Remembered, to look around it the next time. */
     public PipeSpot follow(Vector3dc realPosition) {
-        PipeSpot spot = path.nearestAround(realPosition, distanceAlong);
+        PipeSpot spot = track.path().nearestAround(realPosition, distanceAlong);
         distanceAlong = spot.distanceAlong();
         return spot;
     }
@@ -74,7 +98,7 @@ public final class PipeSlide implements Component<EntityStore> {
     /** The spot of the pipe nearest to where the player will be once they have felt the recent pushes. */
     public PipeSpot aim(Vector3dc realPosition) {
         double blocksToCome = speedBlocksPerSecond * recentPushes.durationSeconds();
-        return path.nearestAround(predictPosition(realPosition), distanceAlong + blocksToCome);
+        return track.path().nearestAround(predictPosition(realPosition), distanceAlong + blocksToCome);
     }
 
     public Vector3d pushVelocity() {
@@ -129,8 +153,8 @@ public final class PipeSlide implements Component<EntityStore> {
 
     @Override
     public Component<EntityStore> clone() {
-        // The path never changes once built, so both copies can share it.
-        PipeSlide copy = new PipeSlide(path, speedBlocksPerSecond, recentPushes.copy());
+        // A track never changes once built, so both copies can share it.
+        PipeSlide copy = new PipeSlide(track, speedBlocksPerSecond, recentPushes.copy());
         copy.distanceAlong = distanceAlong;
         return copy;
     }

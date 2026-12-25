@@ -46,6 +46,19 @@ class ConnectedPipesTest {
                 new Vector3d(0.75, 0.64, 0.5), new Vector3d(2, 0.64, 0.5));
     }
 
+    // The climb starts half a player before the slope, which is before the end of the cut.
+    @Test
+    void aCutCornerBesideASlopeNeverLeadsBack() {
+        place(0, 0, 1, PipeSides.STRAIGHT, Rotation.None);
+        placeCutCorner(0, 0, 0, Rotation.None);
+        place(1, 0, 0, PipeSides.SLOPE, Rotation.TwoSeventy);
+        List<Vector3d> goingUp = List.of(new Vector3d(0.5, 0.64, 2), new Vector3d(0.5, 0.64, 0.75),
+                new Vector3d(0.65, 0.64, 0.5), new Vector3d(1.65, 1.64, 0.5), new Vector3d(2, 1.64, 0.5));
+
+        assertPoints(pointsFrom(0, 0, 1, NORTH), goingUp.toArray(Vector3d[]::new));
+        assertPoints(pointsFrom(1, 0, 0, new Vector3i(-1, 0, 0)), goingUp.reversed().toArray(Vector3d[]::new));
+    }
+
     // Two blocks of a diagonal only touch by a corner.
     @Test
     void aDiagonalIsOneStraightLineBetweenTwoHalfTurns() {
@@ -270,8 +283,8 @@ class ConnectedPipesTest {
     }
 
     private List<Vector3d> pointsFrom(int x, int y, int z, Vector3ic side) {
-        return ConnectedPipes.pointsFrom(new Vector3i(x, y, z), side,
-                block -> pipes.getOrDefault(block, PipeSides.NONE));
+        return PathPoints.along(ConnectedPipes.stepsFrom(new Vector3i(x, y, z), side,
+                block -> pipes.getOrDefault(block, PipeSides.NONE)));
     }
 
     private static void assertPoints(List<Vector3d> points, Vector3d... expected) {

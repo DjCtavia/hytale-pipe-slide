@@ -11,6 +11,7 @@ public final class PipePath {
 
     private static final int MINIMUM_POINTS = 2;
     private static final double SAME_POINT = 1e-9;
+    private static final double SAME_DISTANCE_SQUARED = 1e-9;
 
     private final List<Vector3d> points;
     private final double[] startsAlong;
@@ -81,9 +82,9 @@ public final class PipePath {
             double z = start.z + (end.z - start.z) * fraction;
             double distanceSquared = position.distanceSquared(x, y, z);
 
-            // "<=": outside a corner both sections are equally near. Taking the later one turns the
-            // player; taking the earlier one would keep pushing them straight on.
-            if (distanceSquared <= nearest.distanceSquared) {
+            // Outside a corner both sections are equally near, give or take the rounding. Taking the later one
+            // turns the player; taking the earlier one would keep pushing them straight on.
+            if (distanceSquared <= nearest.distanceSquared + SAME_DISTANCE_SQUARED) {
                 nearest.section = section;
                 nearest.fraction = fraction;
                 nearest.distanceSquared = distanceSquared;
@@ -112,6 +113,11 @@ public final class PipePath {
 
     public Vector3d startDirection() {
         return points.get(1).sub(points.get(0), new Vector3d()).normalize();
+    }
+
+    /** Whether the path ends where it starts, so that it can be followed for ever. */
+    boolean isRing() {
+        return isRing;
     }
 
     /** In blocks. */

@@ -13,15 +13,15 @@ import org.junit.jupiter.api.Test;
 class PipeSlideTest {
 
     @Test
-    void cloneCopiesPathAndSpeed() {
-        PipePath path = new PipePath(List.of(new Vector3d(0, 0, 0), new Vector3d(10, 0, 0)));
-        PipeSlide slide = new PipeSlide(path, 12);
+    void cloneCopiesTrackAndSpeed() {
+        PipeTrack track = track(new Vector3d(0, 0, 0), new Vector3d(10, 0, 0));
+        PipeSlide slide = new PipeSlide(track, 12);
         slide.recentPushes().add(new Vector3d(12, 0, 0), 0.05);
 
         PipeSlide copy = (PipeSlide) slide.clone();
 
         assertNotSame(slide, copy);
-        assertSame(path, copy.path());
+        assertSame(track, copy.track());
         assertEquals(12, copy.speedBlocksPerSecond());
         assertNotSame(slide.recentPushes(), copy.recentPushes());
         assertEquals(1, copy.recentPushes().size());
@@ -30,8 +30,8 @@ class PipeSlideTest {
     // Beside the second part of a U-turn, which only the remembered distance tells from the first.
     @Test
     void cloneRemembersHowFarAlongThePlayerIs() {
-        PipeSlide slide = new PipeSlide(new PipePath(List.of(new Vector3d(), new Vector3d(0, 0, 40),
-                new Vector3d(1, 0, 40), new Vector3d(1, 0, 0))), 12);
+        PipeSlide slide = new PipeSlide(track(new Vector3d(), new Vector3d(0, 0, 40),
+                new Vector3d(1, 0, 40), new Vector3d(1, 0, 0)), 12);
         slide.follow(new Vector3d(1, 0, 20));
 
         PipeSlide copy = (PipeSlide) slide.clone();
@@ -76,7 +76,11 @@ class PipeSlideTest {
     }
 
     private static PipeSlide slide() {
-        return new PipeSlide(new PipePath(List.of(new Vector3d(), new Vector3d(10, 0, 0))), 12);
+        return new PipeSlide(track(new Vector3d(), new Vector3d(10, 0, 0)), 12);
+    }
+
+    private static PipeTrack track(Vector3d... points) {
+        return new PipeTrack(new PipePath(List.of(points)), List.of());
     }
 
     @Test

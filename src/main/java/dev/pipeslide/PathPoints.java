@@ -49,9 +49,11 @@ final class PathPoints {
                     add(points, besideEdge(step, step.exitSide, step.exitSide));
                 }
             } else {
+                boolean comesFromSlope = i > 0 && steps.get(i - 1).goesDown();
+                boolean leadsToSlope = i < steps.size() - 1 && steps.get(i + 1).goesUp();
                 // Without a cut, both are the middle of the block.
-                add(points, whereItTurns(step, step.entrySide));
-                add(points, whereItTurns(step, step.exitSide));
+                add(points, whereItTurns(step, step.entrySide, comesFromSlope));
+                add(points, whereItTurns(step, step.exitSide, leadsToSlope));
             }
         }
         // A closed ring ends exactly where it starts, even if its first and last bars have two heights.
@@ -92,8 +94,10 @@ final class PathPoints {
     }
 
     /** Where the bar turns, on the way from a side to the middle of the block. */
-    private static Vector3d whereItTurns(Step step, Vector3ic side) {
-        double cut = step.sides.cornerCut();
+    private static Vector3d whereItTurns(Step step, Vector3ic side, boolean isBesideSlope) {
+        // The way up or down a slope takes the last half player of this block: turning in it would lead back.
+        double longestCut = isBesideSlope ? 0.5 - HALF_PLAYER_WIDTH : 0.5;
+        double cut = Math.min(step.sides.cornerCut(), longestCut);
         return new Vector3d(step.pipe.x() + 0.5 + side.x() * cut, step.pipe.y() + step.sides.barTop(),
                 step.pipe.z() + 0.5 + side.z() * cut);
     }

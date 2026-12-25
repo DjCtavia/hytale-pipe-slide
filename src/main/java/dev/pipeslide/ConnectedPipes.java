@@ -6,53 +6,53 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
-import org.joml.Vector3d;
 import org.joml.Vector3i;
 import org.joml.Vector3ic;
 
-/** Follows pipes from block to block to find the path along their top. */
-public final class ConnectedPipes {
+/** Follows pipes from block to block. */
+final class ConnectedPipes {
 
     private ConnectedPipes() {
     }
 
     /**
-     * The path from a pipe, through one of its open sides, to the last pipe connected that way. It runs
-     * from edge to edge, so a closed ring ends exactly where it starts and can be followed for ever.
+     * The pipes from one of them, through one of its open sides, to the last one connected that way. A closed
+     * ring is followed once.
      *
      * @param sidesAt the sides of the block at a position
      */
-    public static PipePath pathFrom(Vector3ic startPipe, Vector3ic startSide,
-            Function<Vector3ic, PipeSides> sidesAt) {
-        return new PipePath(pointsFrom(startPipe, startSide, sidesAt));
-    }
-
-    static List<Vector3d> pointsFrom(Vector3ic startPipe, Vector3ic startSide,
-            Function<Vector3ic, PipeSides> sidesAt) {
+    static List<Step> stepsFrom(Vector3ic startPipe, Vector3ic startSide, Function<Vector3ic, PipeSides> sidesAt) {
         PipeSides startSides = sidesAt.apply(startPipe);
-        List<Step> steps = new ArrayList<>();
+        Step start = new Step(startPipe, startSides.other(startSide), startSide, startSides);
+        return stepsAfter(List.of(start), sidesAt);
+    }
+
+    /** The given steps and the ones that follow, up to the longest path. */
+    static List<Step> stepsAfter(List<Step> known, Function<Vector3ic, PipeSides> sidesAt) {
+        List<Step> steps = new ArrayList<>(known);
         Set<Vector3ic> visited = new HashSet<>();
-
-        Step step = new Step(startPipe, startSides.other(startSide), startSide, startSides);
-        while (step != null && steps.size() < SlideConfig.MAX_PATH_PIPES && visited.add(step.pipe())) {
-            steps.add(step);
-            step = nextStep(step.pipe(), step.exitSide(), sidesAt);
+        for (Step step : known) {
+            visited.add(step.pipe());
         }
-        return PathPoints.along(steps);
+        Step next = stepAfter(steps.getLast(), sidesAt);
+        while (next != null && steps.size() < SlideConfig.MAX_PATH_PIPES && visited.add(next.pipe())) {
+            steps.add(next);
+            next = stepAfter(next, sidesAt);
+        }
+        return steps;
     }
 
-    /** The pipe that joins this side, or null. */
-    private static Step nextStep(Vector3ic pipe, Vector3ic side, Function<Vector3ic, PipeSides> sidesAt) {
-        Vector3ic sameFloor = pipe.add(side, new Vector3i());
-        Step step = stepTo(sameFloor, pipe, side, sidesAt);
+    /** The pipe that joins the side a step leaves by, or null. */
+    static Step stepAfter(Step step, Function<Vector3ic, PipeSides> sidesAt) {
+        Vector3ic sameFloor = step.pipe().add(step.exitSide(), new Vector3i());
+        Step next = stepTo(sameFloor, step, sidesAt);
         // The high end of a slope is one block above it, so a slope going down is one floor lower.
-        return step != null ? step : stepTo(sameFloor.sub(0, 1, 0, new Vector3i()), pipe, side, sidesAt);
+        return next != null ? next : stepTo(sameFloor.sub(0, 1, 0, new Vector3i()), step, sidesAt);
     }
 
-    private static Step stepTo(Vector3ic candidate, Vector3ic pipe, Vector3ic side,
-            Function<Vector3ic, PipeSides> sidesAt) {
+    private static Step stepTo(Vector3ic candidate, Step from, Function<Vector3ic, PipeSides> sidesAt) {
         PipeSides candidateSides = sidesAt.apply(candidate);
-        Vector3ic joint = PathPoints.joint(pipe, side);
+        Vector3ic joint = PathPoints.joint(from.pipe(), from.exitSide());
         for (Vector3ic entrySide : candidateSides.open()) {
             if (PathPoints.joint(candidate, entrySide).equals(joint)) {
                 return new Step(candidate, entrySide, candidateSides.other(entrySide), candidateSides);

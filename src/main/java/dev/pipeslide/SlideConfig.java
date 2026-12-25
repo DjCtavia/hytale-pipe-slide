@@ -54,7 +54,19 @@ public final class SlideConfig {
      */
     public static final double MAX_ROUND_TRIP_SECONDS = 0.5;
 
-    /** Pipes in one path at most, so that starting a slide on a huge pipe stays quick. */
+    /**
+     * How close to the end of the known pipes a slide looks for the ones that follow, in blocks. More than a
+     * player covers in the longest round trip, which the push is aimed ahead for.
+     */
+    public static final double LOOK_FURTHER_DISTANCE = 32;
+
+    /**
+     * Pipes kept when a slide looks further. A pipe is at least 0.7 blocks long, so these reach well behind a
+     * player who is {@link #LOOK_FURTHER_DISTANCE} from the end.
+     */
+    public static final int KEPT_PIPES = 64;
+
+    /** Pipes read at once at most, so that starting a slide on a huge pipe stays quick. It reads on later. */
     public static final int MAX_PATH_PIPES = 256;
 
     /** Pushes remembered at most: 2 seconds at 30 ticks per second. */

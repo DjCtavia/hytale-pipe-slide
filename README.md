@@ -100,7 +100,7 @@ A push takes time to reach the player, so it is aimed at where they *will* be, n
 
 - With a ping above 500 ms, slides stop and new ones do not start.
 - A sudden lag spike can still throw a player off in a corner.
-- A slide follows 256 pipes at most, then ends and starts again.
+- A slide only follows pipes in a loaded part of the world. There is no other limit to the length of a track.
 - In third person, you see your own body turn with the camera. Other players see it stay along the pipe.
 
 ## License

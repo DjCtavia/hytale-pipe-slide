@@ -13,6 +13,7 @@ import com.hypixel.hytale.server.core.modules.entity.component.TransformComponen
 import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.modules.splitvelocity.VelocityConfig;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import javax.annotation.Nonnull;
 import org.joml.Vector3d;
@@ -41,6 +42,10 @@ public final class PipeSlideSystem extends EntityTickingSystem<EntityStore> {
             @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer) {
         PipeSlide slide = chunk.getComponent(index, PipeSlide.TYPE);
         TransformComponent transform = chunk.getComponent(index, TransformComponent.getComponentType());
+        if (slide.isNearTheEnd()) {
+            ChunkStore chunks = store.getExternalData().getWorld().getChunkStore();
+            slide.lookFurther(block -> PlacedPipes.sidesAt(block, chunks));
+        }
         PipeSpot spot = slide.follow(transform.getPosition());
         Velocity velocity = chunk.getComponent(index, Velocity.getComponentType());
         PlayerRef player = chunk.getComponent(index, PlayerRef.getComponentType());
