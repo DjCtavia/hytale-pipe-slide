@@ -3,7 +3,7 @@
 The commits since the last release decide: a feature adds 1 to the second number, anything else adds 1 to the third.
 The first number only changes on demand. A release is a tag such as 1.2.3.
 
-Usage: python release.py <file to write the changes to> [--major]
+Usage: python release.py <file to write the changes to> <address of the repository> [--major]
 Prints the version, or nothing when there is nothing to release.
 """
 import re
@@ -17,17 +17,26 @@ VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 # The types of the conventional commits.
 TYPED_SUBJECT = re.compile(r"(feat|fix|refactor|docs|test|chore|perf|ci|build|style|revert)(?:\([^)]*\))?!?: *(.+)",
                            re.IGNORECASE)
+# GitHub ends the subject of a squashed pull request with its number, and names the others in their merge commit.
+SQUASHED = re.compile(r"(.+) \(#(\d+)\)")
+MERGED = re.compile(r"(\w+) Merge pull request #(\d+) .*")
+SHORT_HASH = 7
 OTHER_CHANGES = "Other changes"
 TITLES = {"feat": "New", "fix": "Fixed"}
 
-Commit = namedtuple("Commit", "hash type description")
+Commit = namedtuple("Commit", "hash type description pull_request")
 
 
-def parse(line):
-    """A commit from a line such as "abc1234 feat: add a pipe"."""
+def parse(line, merged=None):
+    """A commit from a line such as "abc1234 feat: add a pipe". Merged: the pull request of each commit, by hash."""
     commit_hash, subject = line.split(" ", 1)
+    pull_request = (merged or {}).get(commit_hash)
+    squashed = SQUASHED.fullmatch(subject)
+    if squashed:
+        subject, pull_request = squashed.groups()
     typed = TYPED_SUBJECT.fullmatch(subject)
-    return Commit(commit_hash, typed.group(1).lower(), typed.group(2)) if typed else Commit(commit_hash, "", subject)
+    commit_type, description = (typed.group(1).lower(), typed.group(2)) if typed else ("", subject)
+    return Commit(commit_hash, commit_type, description, pull_request)
 
 
 def previous_release(tags, is_major):
@@ -52,13 +61,20 @@ def next_version(last, commits, is_major):
     return major, minor, patch + 1
 
 
-def notes(commits):
+def links(commit, repository):
+    """The pull request, if there is one, and the commit."""
+    found = [f"[#{commit.pull_request}]({repository}/pull/{commit.pull_request})"] if commit.pull_request else []
+    found.append(f"[{commit.hash[:SHORT_HASH]}]({repository}/commit/{commit.hash})")
+    return ", ".join(found)
+
+
+def notes(commits, repository):
     lines = []
     for title in [*TITLES.values(), OTHER_CHANGES]:
         group = [commit for commit in commits if TITLES.get(commit.type, OTHER_CHANGES) == title]
         if group:
             lines += [f"## {title}", ""]
-            lines += [f"- {c.description[0].upper()}{c.description[1:]} ({c.hash})" for c in group]
+            lines += [f"- {c.description[0].upper()}{c.description[1:]} ({links(c, repository)})" for c in group]
             lines.append("")
     return "\n".join(lines)
 
@@ -74,18 +90,27 @@ def name_of(version):
 
 def commits_since(version):
     revisions = f"{name_of(version)}..HEAD" if version else "HEAD"
-    return [parse(line) for line in git("log", "--no-merges", "--format=%h %s", revisions)]
+    merged = pull_requests_merged_in(revisions)
+    return [parse(line, merged) for line in git("log", "--no-merges", "--format=%H %s", revisions)]
+
+
+def pull_requests_merged_in(revisions):
+    """The pull request of each commit that a merge commit brought, by hash."""
+    merges = map(MERGED.fullmatch, git("log", "--merges", "--format=%H %s", revisions))
+    return {commit: merge.group(2) for merge in merges if merge
+            for commit in git("log", "--format=%H", f"{merge.group(1)}^1..{merge.group(1)}")}
 
 
 def main():
-    notes_file, is_major = Path(sys.argv[1]), "--major" in sys.argv[2:]
+    notes_file, repository, is_major = Path(sys.argv[1]), sys.argv[2], "--major" in sys.argv[3:]
     tags = git("tag", "--list")
     last = previous_release(tags, is_major=False)
     version = next_version(last, commits_since(last), is_major)
     if version is None:
         return
     # Every push makes a release, so a major one would have nothing new to show: it sums up the ones before it.
-    notes_file.write_text(notes(commits_since(previous_release(tags, is_major))), encoding="utf-8")
+    changes = commits_since(previous_release(tags, is_major))
+    notes_file.write_text(notes(changes, repository), encoding="utf-8")
     print(name_of(version))
 
 

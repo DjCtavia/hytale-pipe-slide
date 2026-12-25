@@ -32,7 +32,8 @@ jobs:
           MAJOR: ${{ inputs.major && '--major' || '' }}
         run: |
           mkdir release
-          version=$(python3 .github/scripts/release.py release/changes.md $MAJOR)
+          repository="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          version=$(python3 .github/scripts/release.py release/changes.md "$repository" $MAJOR)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Version to release: ${version:-none, nothing changed}" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-java@v5
