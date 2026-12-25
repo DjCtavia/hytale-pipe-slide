@@ -2,8 +2,10 @@ package dev.pipeslide;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("Slide")
 class SlideSpeedTest {
 
     private static final double TICK_SECONDS = 1.0 / 30;

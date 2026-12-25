@@ -52,7 +52,11 @@ dependencies {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    // For example: ./gradlew test -Pcategory=Path
+    val category = providers.gradleProperty("category")
+    useJUnitPlatform {
+        if (category.isPresent) includeTags(category.get())
+    }
 }
 
 tasks.named<Jar>("jar") {

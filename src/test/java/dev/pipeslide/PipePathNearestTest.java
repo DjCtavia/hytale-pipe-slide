@@ -2,6 +2,7 @@ package dev.pipeslide;
 
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -10,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@Tag("Path")
 class PipePathNearestTest {
 
     private static final double TOLERANCE = 1e-9;

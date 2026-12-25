@@ -3,8 +3,10 @@ package dev.pipeslide;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.joml.Vector3d;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("Lag")
 class RecentPushesTest {
 
     // Multiples of 1/32 are exact in binary, so the durations add up without rounding.

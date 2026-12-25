@@ -7,8 +7,10 @@ import com.hypixel.hytale.protocol.MovementStates;
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerInput.InputUpdate;
 import com.hypixel.hytale.server.core.modules.entity.player.PlayerInput.SetMovementStates;
 import java.util.List;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("Jump")
 class JumpWatchTest {
 
     // Hytale only keeps the last update, so it forgets this jump.

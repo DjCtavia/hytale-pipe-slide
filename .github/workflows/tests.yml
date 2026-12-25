@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Build the mod and run the tests
+        run: ./gradlew build
+      # Also after a failure: that is when the table matters most.
+      - name: Draw the results by category
+        if: ${{ !cancelled() }}
+        run: >-
+          python3 .github/scripts/test_table.py build/test-results/test src/test/java table/tests.svg "$GITHUB_SHA"
+          >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: table
+          path: table
+
+  # The README shows the table from a branch of its own, so that no robot commits to main.
+  publish-table:
+    needs: test
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: publish-table
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: table
+          path: table
+      - name: Replace the test-results branch
+        working-directory: table
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init --quiet --initial-branch test-results
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tests.svg
+          git commit --quiet --message "Test results of ${GITHUB_SHA::7}"
+          git push --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" test-results

@@ -11,9 +11,11 @@ import java.util.Map;
 import org.joml.Vector3d;
 import org.joml.Vector3i;
 import org.joml.Vector3ic;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /** Slides on tracks longer than the pipes a path can hold. */
+@Tag("Slide")
 class LongSlideTest {
 
     // At 18 blocks per second and 30 ticks per second.

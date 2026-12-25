@@ -11,8 +11,10 @@ import java.util.Map;
 import org.joml.Vector3d;
 import org.joml.Vector3i;
 import org.joml.Vector3ic;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("Connections")
 class ConnectedPipesTest {
 
     private static final Vector3i NORTH = new Vector3i(0, 0, -1);

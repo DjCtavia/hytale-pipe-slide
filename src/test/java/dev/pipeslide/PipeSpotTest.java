@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.joml.Vector3d;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("Path")
 class PipeSpotTest {
 
     private final PipePath path = new PipePath(List.of(new Vector3d(0, 0, 0), new Vector3d(10, 0, 0)));

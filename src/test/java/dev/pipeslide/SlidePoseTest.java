@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.hypixel.hytale.math.vector.Rotation3f;
 import org.joml.Vector3d;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("Pose")
 class SlidePoseTest {
 
     private static final double TICK_SECONDS = 1.0 / 30;

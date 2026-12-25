@@ -61,6 +61,14 @@ You only need [Java 25](https://adoptium.net/). On Windows, write `gradlew.bat` 
 
 The first time, the server may ask you to sign in to your Hytale account. Then join `localhost` from the game.
 
+## Tests
+
+[![Results of the tests by category](https://github.com/DjCtavia/hytale-pipe-slide/raw/test-results/tests.svg)](https://github.com/DjCtavia/hytale-pipe-slide/actions/workflows/tests.yml)
+
+GitHub runs the tests on every push, and redraws this table on every push to `main`. Click it to see the runs.
+
+A test class says which category it belongs to with a tag, such as `@Tag("Path")`. To run one category: `./gradlew test -Pcategory=Path`.
+
 ## Change how it feels
 
 The main numbers are in [`SlideConfig.java`](src/main/java/dev/pipeslide/SlideConfig.java):
