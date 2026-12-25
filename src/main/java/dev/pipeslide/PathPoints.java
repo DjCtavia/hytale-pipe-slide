@@ -10,7 +10,7 @@ import org.joml.Vector3ic;
 final class PathPoints {
 
     /** A pipe of the row, with the sides the path enters and leaves it by. */
-    record Step(Vector3ic pipe, Vector3ic entrySide, Vector3ic exitSide) {
+    record Step(Vector3ic pipe, Vector3ic entrySide, Vector3ic exitSide, boolean isSmoothCorner) {
 
         private boolean goesUp() {
             return exitSide.y() > 0;
@@ -25,6 +25,8 @@ final class PathPoints {
     private static final double BAR_TOP = 0.64;
     // Measured at 0.325 blocks against the side of a bar, plus a little room.
     private static final double HALF_PLAYER_WIDTH = 0.35;
+    // A smooth corner leaves the straight line this far from the middle of its block, as its model does.
+    private static final double SMOOTH_CUT = 0.25;
     private static final double SAME_POINT = 1e-9;
     private static final double SAME_DIRECTION = 1 - 1e-9;
 
@@ -48,6 +50,9 @@ final class PathPoints {
                 if (i < steps.size() - 1) {
                     add(points, besideEdge(step.pipe, step.exitSide, step.exitSide));
                 }
+            } else if (step.isSmoothCorner) {
+                add(points, beforeCentre(step.pipe, step.entrySide));
+                add(points, beforeCentre(step.pipe, step.exitSide));
             } else {
                 add(points, centre(step.pipe));
             }
@@ -74,9 +79,14 @@ final class PathPoints {
                 pipe.z() + 0.5 + side.z() * 0.5);
     }
 
-    /** Half a player away from an edge, towards the low side of the slope. */
+    /** Half a player away from an edge on both axes, as their body is a square, towards the low side of the slope. */
     private static Vector3d besideEdge(Vector3ic pipe, Vector3ic side, Vector3ic lowSide) {
         return edge(pipe, side).add(lowSide.x() * HALF_PLAYER_WIDTH, 0, lowSide.z() * HALF_PLAYER_WIDTH);
+    }
+
+    /** Where a smooth corner bends, on the way from a side to the middle of the block. */
+    private static Vector3d beforeCentre(Vector3ic pipe, Vector3ic side) {
+        return centre(pipe).add(side.x() * SMOOTH_CUT, 0, side.z() * SMOOTH_CUT);
     }
 
     private static Vector3d centre(Vector3ic pipe) {

@@ -14,7 +14,6 @@ import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import java.util.List;
 import javax.annotation.Nonnull;
 import org.joml.Vector3d;
 import org.joml.Vector3ic;
@@ -56,15 +55,15 @@ public final class PipeSlideStartSystem extends EntityTickingSystem<EntityStore>
         }
         // The direction is chosen here once: the slide keeps this path whatever the player looks at next.
         HeadRotation head = chunk.getComponent(index, HeadRotation.getComponentType());
-        List<Vector3ic> openSides = PlacedPipes.openSidesAt(pipe, chunks);
-        Vector3ic side = PipeSides.sideTowards(openSides, head.getDirection());
+        PipeSides sides = PlacedPipes.sidesAt(pipe, chunks);
+        Vector3ic side = sides.towards(head.getDirection());
         // This pipe alone first: the others are only followed when a slide does start.
         PipeSpot startSpot = ConnectedPipes
-                .pathFrom(pipe, side, block -> block.equals(pipe) ? openSides : List.of()).nearest(position);
+                .pathFrom(pipe, side, block -> block.equals(pipe) ? sides : PipeSides.NONE).nearest(position);
         if (!startSpot.canStartSlide()) {
             return;
         }
-        PipePath path = ConnectedPipes.pathFrom(pipe, side, block -> PlacedPipes.openSidesAt(block, chunks));
+        PipePath path = ConnectedPipes.pathFrom(pipe, side, block -> PlacedPipes.sidesAt(block, chunks));
         double speed = SlideSpeed.startSpeed(playerVelocity.dot(startSpot.direction()));
         Ref<EntityStore> entity = chunk.getReferenceTo(index);
         commandBuffer.addComponent(entity, PipeSlide.TYPE, new PipeSlide(path, speed));

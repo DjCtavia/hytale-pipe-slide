@@ -4,24 +4,64 @@
       "Type": "Templated",
       "TemplateId": "Slope",
       "FaceTags": {
-        "North": ["PipeSlideConnection"],
-        "South": ["PipeSlideConnection"]
+        "North": [
+          "PipeSlideConnection"
+        ],
+        "South": [
+          "PipeSlideConnection"
+        ]
       }
     },
     "Straight": {
       "Type": "Templated",
       "TemplateId": "Straight",
       "FaceTags": {
-        "North": ["PipeSlideConnection"],
-        "South": ["PipeSlideConnection"]
+        "North": [
+          "PipeSlideConnection"
+        ],
+        "South": [
+          "PipeSlideConnection"
+        ]
       }
     },
     "Corner": {
       "Type": "Templated",
       "TemplateId": "Corner",
       "FaceTags": {
-        "South": ["PipeSlideConnection"],
-        "East": ["PipeSlideConnection"]
+        "South": [
+          "PipeSlideConnection"
+        ],
+        "East": [
+          "PipeSlideConnection"
+        ]
+      }
+    },
+    "Diagonal": {
+      "Type": "Templated",
+      "TemplateId": "Diagonal",
+      "FaceTags": {}
+    },
+    "DiagonalSlope": {
+      "Type": "Templated",
+      "TemplateId": "DiagonalSlope",
+      "FaceTags": {}
+    },
+    "HalfTurnLeft": {
+      "Type": "Templated",
+      "TemplateId": "HalfTurnLeft",
+      "FaceTags": {
+        "South": [
+          "PipeSlideConnection"
+        ]
+      }
+    },
+    "HalfTurnRight": {
+      "Type": "Templated",
+      "TemplateId": "HalfTurnRight",
+      "FaceTags": {
+        "South": [
+          "PipeSlideConnection"
+        ]
       }
     }
   },
@@ -29,49 +69,2955 @@
     {
       "Rule": {
         "Type": "FaceTag",
-        "PositionOffset": { "X": 0, "Y": 1, "Z": 0 },
+        "PositionOffset": {
+          "X": 0,
+          "Y": 1,
+          "Z": 0
+        },
         "FaceTags": {
-          "North": ["PipeSlideConnection"]
+          "North": [
+            "PipeSlideConnection"
+          ]
         },
         "MatchType": "All"
       },
-      "RotationTransforms": [{ "Yaw": "All" }],
-      "Output": { "ShapeId": "Slope" }
+      "RotationTransforms": [
+        {
+          "Yaw": "All"
+        }
+      ],
+      "Output": {
+        "ShapeId": "Slope"
+      }
     },
     {
       "Rule": {
         "Type": "FaceTag",
         "FaceTags": {
-          "North": ["PipeSlideConnection"],
-          "South": ["PipeSlideConnection"]
+          "North": [
+            "PipeSlideConnection"
+          ],
+          "South": [
+            "PipeSlideConnection"
+          ]
         },
         "MatchType": "All"
       },
-      "RotationTransforms": [{}, { "Yaw": "Ninety" }],
-      "Output": { "ShapeId": "Straight" }
+      "RotationTransforms": [
+        {},
+        {
+          "Yaw": "Ninety"
+        }
+      ],
+      "Output": {
+        "ShapeId": "Straight"
+      }
     },
     {
       "Rule": {
         "Type": "FaceTag",
         "FaceTags": {
-          "South": ["PipeSlideConnection"],
-          "East": ["PipeSlideConnection"]
+          "South": [
+            "PipeSlideConnection"
+          ],
+          "East": [
+            "PipeSlideConnection"
+          ]
         },
         "MatchType": "All"
       },
-      "RotationTransforms": [{ "Yaw": "All" }],
-      "Output": { "ShapeId": "Corner" }
+      "RotationTransforms": [
+        {
+          "Yaw": "All"
+        }
+      ],
+      "Output": {
+        "ShapeId": "Corner"
+      }
+    },
+    {
+      "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnRight",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnLeft",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "Ninety"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": -1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              }
+            ]
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": 1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnRight",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnLeft",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "TwoSeventy"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": -1,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "RotationTransforms": [
+        {},
+        {
+          "Yaw": "Ninety"
+        }
+      ],
+      "Output": {
+        "ShapeId": "Diagonal"
+      }
+    },
+    {
+      "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 1,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnRight",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnLeft",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "Ninety"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              }
+            ]
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": 1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnRight",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnLeft",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "TwoSeventy"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": -1,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "RotationTransforms": [
+        {
+          "Yaw": "All"
+        }
+      ],
+      "Output": {
+        "ShapeId": "DiagonalSlope"
+      }
+    },
+    {
+      "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "FaceTag",
+            "FaceTags": {
+              "South": [
+                "PipeSlideConnection"
+              ]
+            },
+            "MatchType": "All"
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnRight",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnLeft",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "Ninety"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": -1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "RotationTransforms": [
+        {
+          "Yaw": "All"
+        }
+      ],
+      "Output": {
+        "ShapeId": "HalfTurnRight"
+      }
+    },
+    {
+      "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "FaceTag",
+            "FaceTags": {
+              "South": [
+                "PipeSlideConnection"
+              ]
+            },
+            "MatchType": "All"
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "Ninety"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "TwoSeventy"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnLeft",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnRight",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "TwoSeventy"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "Ninety"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": -1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "TwoSeventy"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "RotationTransforms": [
+        {
+          "Yaw": "All"
+        }
+      ],
+      "Output": {
+        "ShapeId": "HalfTurnLeft"
+      }
+    },
+    {
+      "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Slope",
+                "PositionOffset": {
+                  "X": 0,
+                  "Y": -1,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": 0,
+                  "Y": -1,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": 0,
+                  "Y": -1,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              }
+            ]
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnRight",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnLeft",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "Ninety"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": -1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "RotationTransforms": [
+        {
+          "Yaw": "All"
+        }
+      ],
+      "Output": {
+        "ShapeId": "HalfTurnRight"
+      }
+    },
+    {
+      "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": -1,
+                    "Z": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Slope",
+                "PositionOffset": {
+                  "X": 0,
+                  "Y": -1,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": 0,
+                  "Y": -1,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": 0,
+                  "Y": -1,
+                  "Z": 1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              }
+            ]
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": -1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "Ninety"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "TwoSeventy"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnLeft",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnRight",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "TwoSeventy"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "Ninety"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": -1,
+                  "Y": -1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "TwoSeventy"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "RotationTransforms": [
+        {
+          "Yaw": "All"
+        }
+      ],
+      "Output": {
+        "ShapeId": "HalfTurnLeft"
+      }
     },
     {
       "Rule": {
         "Type": "FaceTag",
         "FaceTags": {
-          "North": ["PipeSlideConnection"]
+          "North": [
+            "PipeSlideConnection"
+          ]
         },
         "MatchType": "All"
       },
-      "RotationTransforms": [{ "Yaw": "All" }],
-      "Output": { "ShapeId": "Straight" }
+      "RotationTransforms": [
+        {
+          "Yaw": "All"
+        }
+      ],
+      "Output": {
+        "ShapeId": "Straight"
+      }
+    },
+    {
+      "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 0,
+                    "Z": -1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 0,
+                    "Z": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnRight",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnLeft",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "Ninety"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 0,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": -1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "RotationTransforms": [
+        {
+          "Yaw": "All"
+        }
+      ],
+      "Output": {
+        "ShapeId": "Diagonal"
+      }
+    },
+    {
+      "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 0,
+                    "Y": 1,
+                    "Z": -1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Straight",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Corner",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Slope",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope",
+                  "PositionOffset": {
+                    "X": 1,
+                    "Y": 1,
+                    "Z": 0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 1,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnRight",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "OneEighty"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnLeft",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "Ninety"
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": 1,
+                  "Y": 1,
+                  "Z": -1
+                },
+                "AllowedRotations": {
+                  "Yaw": "None"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "RotationTransforms": [
+        {
+          "Yaw": "All"
+        }
+      ],
+      "Output": {
+        "ShapeId": "DiagonalSlope"
+      }
+    },
+    {
+      "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal"
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnLeft"
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnRight"
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope"
+              }
+            ]
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "Shape",
+                "ShapeId": "Straight",
+                "PositionOffset": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Corner",
+                "PositionOffset": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Slope",
+                "PositionOffset": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "Diagonal",
+                "PositionOffset": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnLeft",
+                "PositionOffset": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "HalfTurnRight",
+                "PositionOffset": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": -1
+                }
+              },
+              {
+                "Type": "Shape",
+                "ShapeId": "DiagonalSlope",
+                "PositionOffset": {
+                  "X": 0,
+                  "Y": 0,
+                  "Z": -1
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "RotationTransforms": [
+        {
+          "Yaw": "All"
+        }
+      ],
+      "Output": {
+        "ShapeId": "Straight"
+      }
     }
   ],
   "UpdateMode": "UpdatePlaceUpdate"

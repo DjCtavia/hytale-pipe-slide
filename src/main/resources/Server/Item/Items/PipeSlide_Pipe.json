@@ -6,10 +6,19 @@
   "Icon": "Icons/ItemsGenerated/PipeSlide_Pipe.png",
   "IconProperties": {
     "Scale": 0.7,
-    "Rotation": [22.5, 45, 22.5],
-    "Translation": [0, -13.5]
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -13.5
+    ]
   },
-  "Categories": ["Blocks.Metal"],
+  "Categories": [
+    "Blocks.Metal"
+  ],
   "PlayerAnimationsId": "Block",
   "BlockType": {
     "Material": "Solid",
@@ -42,6 +51,42 @@
             }
           ],
           "HitboxType": "PipeSlide_Bar_Corner"
+        },
+        "Diagonal": {
+          "CustomModel": "Blocks/PipeSlide/PipeSlide_Bar_Diagonal.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/PipeSlide/PipeSlide_Bar_SmoothCorner_Texture.png"
+            }
+          ],
+          "HitboxType": "PipeSlide_Bar_Diagonal"
+        },
+        "HalfTurnLeft": {
+          "CustomModel": "Blocks/PipeSlide/PipeSlide_Bar_HalfTurnLeft.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/PipeSlide/PipeSlide_Bar_SmoothCorner_Texture.png"
+            }
+          ],
+          "HitboxType": "PipeSlide_Bar_HalfTurnLeft"
+        },
+        "HalfTurnRight": {
+          "CustomModel": "Blocks/PipeSlide/PipeSlide_Bar_HalfTurnRight.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/PipeSlide/PipeSlide_Bar_SmoothCorner_Texture.png"
+            }
+          ],
+          "HitboxType": "PipeSlide_Bar_HalfTurnRight"
+        },
+        "DiagonalSlope": {
+          "CustomModel": "Blocks/PipeSlide/PipeSlide_Bar_DiagonalSlope.blockymodel",
+          "CustomModelTexture": [
+            {
+              "Texture": "Blocks/PipeSlide/PipeSlide_Bar_Slope_Texture.png"
+            }
+          ],
+          "HitboxType": "PipeSlide_Bar_DiagonalSlope"
         }
       }
     },
@@ -57,6 +102,18 @@
         },
         "Slope": {
           "State": "Slope"
+        },
+        "Diagonal": {
+          "State": "Diagonal"
+        },
+        "HalfTurnLeft": {
+          "State": "HalfTurnLeft"
+        },
+        "HalfTurnRight": {
+          "State": "HalfTurnRight"
+        },
+        "DiagonalSlope": {
+          "State": "DiagonalSlope"
         }
       }
     },

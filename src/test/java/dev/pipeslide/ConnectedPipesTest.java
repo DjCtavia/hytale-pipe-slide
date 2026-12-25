@@ -19,7 +19,7 @@ class ConnectedPipesTest {
     private static final Vector3i EAST = new Vector3i(1, 0, 0);
     private static final Vector3i SOUTH = new Vector3i(0, 0, 1);
 
-    private final Map<Vector3ic, List<Vector3ic>> openSides = new HashMap<>();
+    private final Map<Vector3ic, PipeSides> pipes = new HashMap<>();
 
     @Test
     void theTestTrackIsFollowedAroundItsCorner() {
@@ -33,6 +33,70 @@ class ConnectedPipesTest {
 
         assertPoints(pointsFrom(120, 155, 237, SOUTH), new Vector3d(120.5, 155.64, 237),
                 new Vector3d(120.5, 155.64, 277.5), new Vector3d(161, 155.64, 277.5));
+    }
+
+    // Straight for a quarter of a block, then at 45 degrees.
+    @Test
+    void aSmoothCornerIsCut() {
+        place(0, 0, 1, PipeSides.STRAIGHT, Rotation.None);
+        place(0, 0, 0, PipeSides.SMOOTH_CORNER, Rotation.None);
+        place(1, 0, 0, PipeSides.STRAIGHT, Rotation.Ninety);
+
+        assertPoints(pointsFrom(0, 0, 1, NORTH), new Vector3d(0.5, 0.64, 2), new Vector3d(0.5, 0.64, 0.75),
+                new Vector3d(0.75, 0.64, 0.5), new Vector3d(2, 0.64, 0.5));
+    }
+
+    // Two blocks of a diagonal only touch by a corner. Here one is a smooth pipe.
+    @Test
+    void aDiagonalIsOneStraightLineBetweenTwoHalfTurns() {
+        place(0, 0, 4, PipeSides.STRAIGHT, Rotation.None);
+        place(0, 0, 3, PipeSides.HALF_TURN_RIGHT, Rotation.None);
+        place(1, 0, 2, PipeSides.DIAGONAL, Rotation.None);
+        place(2, 0, 1, PipeSides.SMOOTH_DIAGONAL, Rotation.OneEighty);
+        place(3, 0, 0, PipeSides.HALF_TURN_LEFT, Rotation.Ninety);
+        place(4, 0, 0, PipeSides.STRAIGHT, Rotation.Ninety);
+
+        assertPoints(pointsFrom(0, 0, 4, NORTH), new Vector3d(0.5, 0.64, 5), new Vector3d(0.5, 0.64, 3.5),
+                new Vector3d(3.5, 0.64, 0.5), new Vector3d(5, 0.64, 0.5));
+        assertPoints(pointsFrom(4, 0, 0, new Vector3i(-1, 0, 0)), new Vector3d(5, 0.64, 0.5),
+                new Vector3d(3.5, 0.64, 0.5), new Vector3d(0.5, 0.64, 3.5), new Vector3d(0.5, 0.64, 5));
+    }
+
+    @Test
+    void aDiagonalSlopeJoinsTheTwoFloorsBothWays() {
+        place(0, 0, 3, PipeSides.STRAIGHT, Rotation.None);
+        place(0, 0, 2, PipeSides.HALF_TURN_RIGHT, Rotation.None);
+        place(1, 0, 1, PipeSides.DIAGONAL_SLOPE, Rotation.None);
+        place(2, 1, 0, PipeSides.HALF_TURN_RIGHT, Rotation.OneEighty);
+        place(2, 1, -1, PipeSides.STRAIGHT, Rotation.None);
+        List<Vector3d> goingUp = List.of(new Vector3d(0.5, 0.64, 4), new Vector3d(0.5, 0.64, 2.5),
+                new Vector3d(0.65, 0.64, 2.35), new Vector3d(1.65, 1.64, 1.35),
+                new Vector3d(2.5, 1.64, 0.5), new Vector3d(2.5, 1.64, -1));
+
+        assertPoints(pointsFrom(0, 0, 3, NORTH), goingUp.toArray(Vector3d[]::new));
+        assertPoints(pointsFrom(2, 1, -1, SOUTH), goingUp.reversed().toArray(Vector3d[]::new));
+    }
+
+    @Test
+    void aHalfTurnAtTheTopOfASlopeLeadsToADiagonal() {
+        place(-1, 1, -1, PipeSides.DIAGONAL, Rotation.Ninety);
+        place(0, 1, 0, PipeSides.HALF_TURN_LEFT, Rotation.None);
+        place(0, 0, 1, PipeSides.SLOPE, Rotation.None);
+
+        assertPoints(pointsFrom(0, 0, 1, new Vector3i(0, 1, -1)), new Vector3d(0.5, 0.64, 2),
+                new Vector3d(0.5, 1.64, 1.35), new Vector3d(0.5, 1.64, 0.5), new Vector3d(-1, 1.64, -1));
+    }
+
+    @Test
+    void bothKindsOfCornersJoinInOneRing() {
+        place(0, 0, 0, PipeSides.CORNER, Rotation.None);
+        place(1, 0, 0, PipeSides.SMOOTH_CORNER, Rotation.TwoSeventy);
+        place(1, 0, 1, PipeSides.CORNER, Rotation.OneEighty);
+        place(0, 0, 1, PipeSides.SMOOTH_CORNER, Rotation.Ninety);
+
+        assertPoints(pointsFrom(0, 0, 0, EAST), new Vector3d(0.5, 0.64, 1), new Vector3d(0.5, 0.64, 0.5),
+                new Vector3d(1.25, 0.64, 0.5), new Vector3d(1.5, 0.64, 0.75), new Vector3d(1.5, 0.64, 1.5),
+                new Vector3d(0.75, 0.64, 1.5), new Vector3d(0.5, 0.64, 1.25), new Vector3d(0.5, 0.64, 1));
     }
 
     @Test
@@ -99,7 +163,7 @@ class ConnectedPipesTest {
     @Test
     void aSlopeJoinsTheFloorAboveAtAnyHeight() {
         for (int y = 0; y < 320; y++) {
-            openSides.clear();
+            pipes.clear();
             place(0, y, 1, PipeSides.SLOPE, Rotation.None);
             place(0, y + 1, 0, PipeSides.STRAIGHT, Rotation.None);
 
@@ -152,13 +216,13 @@ class ConnectedPipesTest {
     }
 
     private void place(int x, int y, int z, String blockTypeId, Rotation yaw) {
-        openSides.put(new Vector3i(x, y, z),
-                PipeSides.openSides(blockTypeId, RotationTuple.of(yaw, Rotation.None)));
+        pipes.put(new Vector3i(x, y, z),
+                PipeSides.of(blockTypeId, RotationTuple.of(yaw, Rotation.None)));
     }
 
     private List<Vector3d> pointsFrom(int x, int y, int z, Vector3ic side) {
         return ConnectedPipes.pointsFrom(new Vector3i(x, y, z), side,
-                block -> openSides.getOrDefault(block, List.of()));
+                block -> pipes.getOrDefault(block, PipeSides.NONE));
     }
 
     private static void assertPoints(List<Vector3d> points, Vector3d... expected) {
