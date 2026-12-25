@@ -28,7 +28,15 @@ You need a Hytale **0.8** server.
 
 Players have nothing to install.
 
-In Creative mode, find the **Slide Pipe** and the **Smooth Slide Pipe** with the metal blocks, place a few in a row, and step on. They have no crafting recipe yet.
+In Creative mode, find the **Slide Pipe** and the **Smooth Slide Pipe** with the metal blocks, place a few in a row, and step on.
+
+To craft them, use the **Tinkering** tab of a **level 2** Workbench, where the rails are:
+
+| You get | From |
+|---|---|
+| 8 Slide Pipes | 2 Copper Ingots, 1 Essence of Lightning |
+| 1 Smooth Slide Pipe | 1 Slide Pipe |
+| 1 Slide Pipe | 1 Smooth Slide Pipe |
 
 | While sliding | |
 |---|---|
