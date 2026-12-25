@@ -1,161 +1,85 @@
-# Hytale Plugin Template
+# Pipe Slide for Hytale
 
-A ready-to-use starting point for creating Hytale server plugins with Java, _or Kotlin_. If you've
-been using the Asset Editor and want to start writing server-side logic — custom commands, event
-handling, gameplay systems — this is the simplest place to begin.
+A mod for the game [Hytale](https://hytale.com): build pipes, jump on, and slide along them.
 
-This template uses the [Hytale Gradle Plugin](https://github.com/AzureDoom/Hytale-Gradle-Plugin),
-a Gradle plugin maintained by AzureDoom for Hytale mod/plugin development. It handles the repetitive
-project setup work for you, including manifest generation, validation, local server runs, IDE source
-setup, and optional hosted Hytale Javadoc injection.
+![A player keeping their balance on a pipe, at four moments of the animation](docs/images/balance.png)
 
-## How to start
+*Simplified drawing of the slide animation, not a screenshot.*
 
-1. Copy the template by downloading it or using the **Use this template** button.
-2. [Configure or install the Java SDK](https://hytalemodding.dev/en/docs/guides/plugin/setting-up-env)
-   to use Java 25. JetBrains Runtime is recommended for the best hot-reload/debugging experience.
-3. Open the project in your favorite IDE. We recommend
-   [IntelliJ IDEA](https://www.jetbrains.com/idea/download).
-4. Update the project values in `gradle.properties`:
-    - `rootProject.name` in `settings.gradle.kts`
-    - `group`
-    - `manifest_group`
-    - `mod_name`
-    - `mod_id`
-    - `main_class`
-    - `mod_author`
-    - `mod_description`
-    - `mod_url`
-5. Optionally run `./gradlew` if your IDE does not automatically sync the project.
-6. Prepare the Hytale development environment:
+## What it does
 
-   ```bash
-   ./gradlew setupHytaleDev
-   ```
+- **Build freely.** One block does everything: pipes connect by themselves and become straight parts, corners or slopes.
+- **Slide the way you look.** Touch a pipe and you head for the end you are looking at.
+- **Gain speed.** From 6 up to 18 blocks per second, and you keep it in corners and on slopes.
+- **Jump off when you want.** You keep your momentum. Land on a pipe and you slide again.
+- **Play together.** Several players can slide on the same pipe without bumping into each other.
+- **Made for real connections.** Tested up to 200 ms of simulated lag.
 
-7. Run the local development server:
+## Play
 
-   ```bash
-   ./gradlew runServer
-   ```
+You need a Hytale **0.8** server.
 
-> On Windows, use `./gradlew.bat` or `gradlew.bat` instead of `./gradlew`. The Gradle wrapper is
-> included so you do not need to install Gradle separately; only Java is required.
+1. Get the mod file by [building it](#build-it-yourself). There is no download yet.
+2. Put `PipeSlide-0.0.0.jar` in the `mods` folder of the server.
+3. Restart the server.
 
-When the server starts, the output may prompt you to authorize your Hytale server. After that, you
-can begin developing your plugin while the server handles local development runs.
+Players have nothing to install.
 
-From here, the [HytaleModding guides](https://hytalemodding.dev/en/docs/guides/plugin/build-and-test)
-cover more details.
+In Creative mode, find the **Slide Pipe** with the metal blocks, place a few in a row, and step on. The pipe has no crafting recipe yet.
 
-## Hytale Gradle Plugin
+| While sliding | |
+|---|---|
+| Look around | Works as usual, and does not change your direction |
+| Jump | Leaves the pipe |
+| Walking keys | Do nothing until the slide ends |
 
-This template is built around AzureDoom's `com.azuredoom.hytale-tools` Gradle plugin.
+To try a ready-made track, open `/prefab list` and pick `PipeSlide/TestTrack`.
 
-The plugin is configured in `build.gradle.kts`:
+## Build it yourself
 
-```kotlin
-plugins {
-    idea
-    java
-    id("com.azuredoom.hytale-tools") version "1.+"
-}
-```
-
-The AzureDoom Maven repository is configured in `settings.gradle.kts`:
-
-```kotlin
-pluginManagement {
-    repositories {
-        gradlePluginPortal()
-        mavenCentral()
-        maven {
-            name = "AzureDoom Maven"
-            url = uri("https://maven.azuredoom.com/mods")
-        }
-    }
-}
-```
-
-Most plugin-specific settings are controlled from `gradle.properties` and passed into the
-`hytaleTools` block in `build.gradle.kts`. This keeps common project metadata in one easy-to-edit
-place.
-
-For full plugin documentation, configuration options, tasks, and multi-project setup, visit the
-[Hytale Gradle Plugin repository](https://github.com/AzureDoom/Hytale-Gradle-Plugin).
-
-## Useful commands
+You only need [Java 25](https://adoptium.net/). On Windows, write `gradlew.bat` instead of `./gradlew`.
 
 ```bash
-# Sync/setup the local Hytale development environment
-./gradlew setupHytaleDev
-
-# Run the local Hytale server
-./gradlew runServer
-
-# Run the server with debugging and hot swap enabled
-./gradlew runServer -Ddebug=true -Dhotswap=true
-
-# Check your JVM and hot swap setup
-./gradlew hytaleJvmDoctor
-
-# Build the plugin
-./gradlew build
-
-# Refresh dependencies if something fails to resolve
-./gradlew build --refresh-dependencies
+./gradlew build       # builds the mod in build/libs and runs the tests
+./gradlew runServer   # starts a local server with the mod
 ```
 
-## Project structure
+The first time, the server may ask you to sign in to your Hytale account. Then join `localhost` from the game.
 
-```text
-src/main/java/        Plugin source code
-src/main/resources/   Plugin resources, including manifest.json
-gradle.properties     Main template configuration
-build.gradle.kts      Gradle build and Hytale Gradle Plugin configuration
-settings.gradle.kts   Plugin repositories and project name
-```
+## Change how it feels
 
-## Manifest configuration
+The main numbers are in [`SlideConfig.java`](src/main/java/dev/pipeslide/SlideConfig.java):
 
-The generated `manifest.json` is driven by the values in `gradle.properties`, including:
+| Setting | Value | Meaning |
+|---|---|---|
+| `START_SPEED` | 6 | Slowest speed at the start, in blocks per second |
+| `ACCELERATION` | 4 | Speed gained each second |
+| `MAX_SPEED` | 18 | Fastest speed, in blocks per second |
+| `CENTRE_PULL` | 6 | How strongly you are brought back to the middle of the pipe |
 
-- `manifest_group`
-- `mod_id`
-- `version`
-- `mod_description`
-- `mod_author`
-- `mod_url`
-- `main_class`
-- `manifest_dependencies`
-- `manifest_opt_dependencies`
-- `manifestServerVersion`
+## How it works
 
-After changing these values, run:
+When a player touches a pipe, the server follows the connected blocks and turns them into a path. Then, on every tick, it sends the player a small push along that path.
 
-```bash
-./gradlew updatePluginManifest
-```
+A push takes time to reach the player, so it is aimed at where they *will* be, not where they are. That is what keeps them on the pipe in a corner, even with lag.
 
-## Troubleshooting
+| To read about | Open |
+|---|---|
+| Finding the path | [`ConnectedPipes`](src/main/java/dev/pipeslide/ConnectedPipes.java), [`PathPoints`](src/main/java/dev/pipeslide/PathPoints.java) |
+| Starting a slide | [`PipeSlideStartSystem`](src/main/java/dev/pipeslide/PipeSlideStartSystem.java) |
+| Pushing the player | [`PipeSlideSystem`](src/main/java/dev/pipeslide/PipeSlideSystem.java), [`RecentPushes`](src/main/java/dev/pipeslide/RecentPushes.java) |
+| Turning the body and head | [`SlidePose`](src/main/java/dev/pipeslide/SlidePose.java), [`HeadTurn`](src/main/java/dev/pipeslide/HeadTurn.java) |
+| Testing with lag | [Fake lag guide](docs/fake-lag.md) |
 
-- **Gradle sync fails in IntelliJ** — Check that Java 25 is installed and configured under
-  **File → Project Structure → SDKs**.
-- **The Hytale Gradle Plugin does not resolve** — Make sure `settings.gradle.kts` includes the
-  AzureDoom Maven repository at `https://maven.azuredoom.com/mods`.
-- **Build fails with missing dependencies** — Run `./gradlew build --refresh-dependencies` and make
-  sure you have internet access.
-- **Permission denied on `./gradlew`** — Run `chmod +x gradlew` on macOS/Linux.
-- **Hot reload or enhanced class redefinition does not work** — Use JetBrains Runtime and try
-  `./gradlew hytaleJvmDoctor` to verify your JVM setup.
+## Known limits
 
-## Resources
-
-- [Hytale Gradle Plugin](https://github.com/AzureDoom/Hytale-Gradle-Plugin)
-- [Hytale Modding Guides](https://hytalemodding.dev)
-- [Hytale Modding Discord](https://discord.gg/hytalemodding)
+- With a ping above 500 ms, slides stop and new ones do not start.
+- A sudden lag spike can still throw a player off in a corner.
+- A slide follows 256 pipes at most, then ends and starts again.
+- In third person, you see your own body turn with the camera. Other players see it stay along the pipe.
 
 ## License
 
-Add your own license after copying the template. We recommend MIT, BSD, or Apache to keep the
-modding community open.
+[MIT](LICENSE) © 2026 DjCtavia. You can use, change and share this project, as long as you keep the copyright notice and the license text.
+
+Built on the [HytaleModding plugin template](https://github.com/HytaleModding/plugin-template). Its original instructions are in [docs/template-readme.md](docs/template-readme.md).
