@@ -24,6 +24,9 @@
     "Material": "Solid",
     "DrawType": "Model",
     "Opacity": "Semitransparent",
+    "Light": {
+      "Color": "#135"
+    },
     "CustomModel": "Blocks/PipeSlide/PipeSlide_Bar.blockymodel",
     "CustomModelTexture": [
       {

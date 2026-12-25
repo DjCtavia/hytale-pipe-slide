@@ -38,97 +38,42 @@
       "children": [
         {
           "id": "2",
-          "name": "OuterSouthWest",
+          "name": "TopOuterA",
           "position": {
-            "x": -9.76777,
-            "y": 18.0,
-            "z": 6.23223
+            "x": -1.76777,
+            "y": 21.5,
+            "z": -1.76777
           },
           "orientation": {
             "x": 0,
-            "y": -0.382683,
+            "y": 0.92388,
             "z": 0,
-            "w": 0.92388
+            "w": 0.382683
           },
           "shape": {
             "type": "box",
             "offset": {
-              "x": 0.0,
-              "y": 0.0,
-              "z": 0.0
+              "x": 0,
+              "y": 0,
+              "z": 0
             },
             "stretch": {
               "x": 1.0,
               "y": 1.0,
-              "z": 0.99118
+              "z": 1.00943
             },
             "settings": {
               "isPiece": false,
               "size": {
                 "x": 3,
-                "y": 8,
-                "z": 23
+                "y": 1,
+                "z": 45
               }
             },
             "textureLayout": {
-              "back": {
-                "offset": {
-                  "x": 61,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 8,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "front": {
-                "offset": {
-                  "x": 56,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 8,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
               "top": {
                 "offset": {
-                  "x": 32,
-                  "y": 40
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 0,
+                  "x": 8,
                   "y": 8
                 },
                 "mirror": {
@@ -146,98 +91,43 @@
         },
         {
           "id": "3",
-          "name": "OuterNorthEast",
+          "name": "GlowTopA",
           "position": {
-            "x": 6.23223,
-            "y": 18.0,
-            "z": -9.76777
+            "x": 0.0,
+            "y": 21.5,
+            "z": 0.0
           },
           "orientation": {
             "x": 0,
-            "y": -0.382683,
+            "y": 0.92388,
             "z": 0,
-            "w": 0.92388
+            "w": 0.382683
           },
           "shape": {
             "type": "box",
             "offset": {
-              "x": 0.0,
-              "y": 0.0,
-              "z": 0.0
+              "x": 0,
+              "y": 0,
+              "z": 0
             },
             "stretch": {
               "x": 1.0,
               "y": 1.0,
-              "z": 0.99118
+              "z": 5.67807
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 3,
-                "y": 8,
-                "z": 23
+                "x": 2,
+                "y": 1,
+                "z": 8
               }
             },
             "textureLayout": {
-              "back": {
-                "offset": {
-                  "x": 61,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 8,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "front": {
-                "offset": {
-                  "x": 56,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 8,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
               "top": {
                 "offset": {
-                  "x": 32,
+                  "x": 56,
                   "y": 40
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 0,
-                  "y": 8
                 },
                 "mirror": {
                   "x": false,
@@ -249,102 +139,47 @@
             "unwrapMode": "custom",
             "visible": true,
             "doubleSided": false,
-            "shadingMode": "flat"
+            "shadingMode": "fullbright"
           }
         },
         {
           "id": "4",
-          "name": "LineSouthWest",
+          "name": "TopInnerA",
           "position": {
-            "x": -8.0,
-            "y": 18.0,
-            "z": 8.0
+            "x": 1.76777,
+            "y": 21.5,
+            "z": 1.76777
           },
           "orientation": {
             "x": 0,
-            "y": -0.382683,
+            "y": 0.92388,
             "z": 0,
-            "w": 0.92388
+            "w": 0.382683
           },
           "shape": {
             "type": "box",
             "offset": {
-              "x": 0.0,
-              "y": 0.0,
-              "z": 0.0
+              "x": 0,
+              "y": 0,
+              "z": 0
             },
             "stretch": {
               "x": 1.0,
               "y": 1.0,
-              "z": 0.99118
+              "z": 1.00943
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 2,
-                "y": 8,
-                "z": 23
+                "x": 3,
+                "y": 1,
+                "z": 45
               }
             },
             "textureLayout": {
-              "back": {
-                "offset": {
-                  "x": 59,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "right": {
-                "offset": {
-                  "x": 8,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "front": {
-                "offset": {
-                  "x": 59,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 8,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
               "top": {
                 "offset": {
-                  "x": 11,
-                  "y": 8
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 0,
+                  "x": 8,
                   "y": 8
                 },
                 "mirror": {
@@ -362,42 +197,42 @@
         },
         {
           "id": "5",
-          "name": "LineNorthEast",
+          "name": "SidesHighA",
           "position": {
-            "x": 8.0,
-            "y": 18.0,
-            "z": -8.0
+            "x": 0.0,
+            "y": 20.0,
+            "z": 0.0
           },
           "orientation": {
             "x": 0,
-            "y": -0.382683,
+            "y": 0.92388,
             "z": 0,
-            "w": 0.92388
+            "w": 0.382683
           },
           "shape": {
             "type": "box",
             "offset": {
-              "x": 0.0,
-              "y": 0.0,
-              "z": 0.0
+              "x": 0,
+              "y": 0,
+              "z": 0
             },
             "stretch": {
               "x": 1.0,
               "y": 1.0,
-              "z": 0.99118
+              "z": 1.00943
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 2,
-                "y": 8,
-                "z": 23
+                "x": 8,
+                "y": 4,
+                "z": 45
               }
             },
             "textureLayout": {
-              "back": {
+              "left": {
                 "offset": {
-                  "x": 59,
+                  "x": 8,
                   "y": 0
                 },
                 "mirror": {
@@ -410,50 +245,6 @@
                 "offset": {
                   "x": 8,
                   "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "front": {
-                "offset": {
-                  "x": 59,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 8,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 11,
-                  "y": 8
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 0,
-                  "y": 8
                 },
                 "mirror": {
                   "x": false,
@@ -470,43 +261,43 @@
         },
         {
           "id": "6",
-          "name": "InnerSouthWest",
+          "name": "GlowSidesA",
           "position": {
-            "x": -6.23223,
-            "y": 18.0,
-            "z": 9.76777
+            "x": 0.0,
+            "y": 17.5,
+            "z": 0.0
           },
           "orientation": {
             "x": 0,
-            "y": -0.382683,
+            "y": 0.92388,
             "z": 0,
-            "w": 0.92388
+            "w": 0.382683
           },
           "shape": {
             "type": "box",
             "offset": {
-              "x": 0.0,
-              "y": 0.0,
-              "z": 0.0
+              "x": 0,
+              "y": 0,
+              "z": 0
             },
             "stretch": {
               "x": 1.0,
               "y": 1.0,
-              "z": 0.99118
+              "z": 5.67807
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 3,
-                "y": 8,
-                "z": 23
+                "x": 8,
+                "y": 1,
+                "z": 8
               }
             },
             "textureLayout": {
-              "back": {
+              "left": {
                 "offset": {
-                  "x": 56,
-                  "y": 0
+                  "x": 48,
+                  "y": 40
                 },
                 "mirror": {
                   "x": false,
@@ -516,52 +307,8 @@
               },
               "right": {
                 "offset": {
-                  "x": 8,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "front": {
-                "offset": {
-                  "x": 61,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 8,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 32,
+                  "x": 48,
                   "y": 40
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "bottom": {
-                "offset": {
-                  "x": 0,
-                  "y": 8
                 },
                 "mirror": {
                   "x": false,
@@ -573,48 +320,48 @@
             "unwrapMode": "custom",
             "visible": true,
             "doubleSided": false,
-            "shadingMode": "flat"
+            "shadingMode": "fullbright"
           }
         },
         {
           "id": "7",
-          "name": "InnerNorthEast",
+          "name": "SidesLowA",
           "position": {
-            "x": 9.76777,
-            "y": 18.0,
-            "z": -6.23223
+            "x": 0.0,
+            "y": 15.5,
+            "z": 0.0
           },
           "orientation": {
             "x": 0,
-            "y": -0.382683,
+            "y": 0.92388,
             "z": 0,
-            "w": 0.92388
+            "w": 0.382683
           },
           "shape": {
             "type": "box",
             "offset": {
-              "x": 0.0,
-              "y": 0.0,
-              "z": 0.0
+              "x": 0,
+              "y": 0,
+              "z": 0
             },
             "stretch": {
               "x": 1.0,
               "y": 1.0,
-              "z": 0.99118
+              "z": 1.00943
             },
             "settings": {
               "isPiece": false,
               "size": {
-                "x": 3,
-                "y": 8,
-                "z": 23
+                "x": 8,
+                "y": 3,
+                "z": 45
               }
             },
             "textureLayout": {
-              "back": {
+              "left": {
                 "offset": {
-                  "x": 56,
-                  "y": 0
+                  "x": 8,
+                  "y": 5
                 },
                 "mirror": {
                   "x": false,
@@ -625,40 +372,7 @@
               "right": {
                 "offset": {
                   "x": 8,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "front": {
-                "offset": {
-                  "x": 61,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "left": {
-                "offset": {
-                  "x": 8,
-                  "y": 0
-                },
-                "mirror": {
-                  "x": false,
-                  "y": false
-                },
-                "angle": 0
-              },
-              "top": {
-                "offset": {
-                  "x": 32,
-                  "y": 40
+                  "y": 5
                 },
                 "mirror": {
                   "x": false,
@@ -686,6 +400,218 @@
         },
         {
           "id": "8",
+          "name": "End0A",
+          "position": {
+            "x": 15.64645,
+            "y": 18.0,
+            "z": -15.64645
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0.92388,
+            "z": 0,
+            "w": 0.382683
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 8,
+                "y": 8,
+                "z": 1
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 56,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "9",
+          "name": "GlowEnd0A",
+          "position": {
+            "x": 15.42017,
+            "y": 18.0,
+            "z": -15.42017
+          },
+          "orientation": {
+            "x": 0,
+            "y": 0.92388,
+            "z": 0,
+            "w": 0.382683
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 0.125
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 8,
+                "y": 8,
+                "z": 8
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 48,
+                  "y": 48
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "fullbright"
+          }
+        },
+        {
+          "id": "10",
+          "name": "End1A",
+          "position": {
+            "x": -15.64645,
+            "y": 18.0,
+            "z": 15.64645
+          },
+          "orientation": {
+            "x": 0,
+            "y": -0.382683,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 1.0
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 8,
+                "y": 8,
+                "z": 1
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 56,
+                  "y": 0
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "11",
+          "name": "GlowEnd1A",
+          "position": {
+            "x": -15.42017,
+            "y": 18.0,
+            "z": 15.42017
+          },
+          "orientation": {
+            "x": 0,
+            "y": -0.382683,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 0.125
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 8,
+                "y": 8,
+                "z": 8
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 48,
+                  "y": 48
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "fullbright"
+          }
+        },
+        {
+          "id": "12",
           "name": "OuterRailSouthWest",
           "position": {
             "x": -13.65685,
@@ -793,7 +719,7 @@
           }
         },
         {
-          "id": "9",
+          "id": "13",
           "name": "OuterRailNorthEast",
           "position": {
             "x": 2.34315,
@@ -901,7 +827,7 @@
           }
         },
         {
-          "id": "10",
+          "id": "14",
           "name": "InnerRailSouthWest",
           "position": {
             "x": -2.34315,
@@ -1009,7 +935,7 @@
           }
         },
         {
-          "id": "11",
+          "id": "15",
           "name": "InnerRailNorthEast",
           "position": {
             "x": 13.65685,
@@ -1114,6 +1040,218 @@
             "visible": true,
             "doubleSided": false,
             "shadingMode": "flat"
+          }
+        },
+        {
+          "id": "16",
+          "name": "GlowOuterRailSouthWest",
+          "position": {
+            "x": -13.65685,
+            "y": 10.0,
+            "z": 2.34315
+          },
+          "orientation": {
+            "x": 0,
+            "y": -0.382683,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 2.76964
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 3,
+                "z": 8
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 56,
+                  "y": 48
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "fullbright"
+          }
+        },
+        {
+          "id": "17",
+          "name": "GlowInnerRailSouthWest",
+          "position": {
+            "x": -2.34315,
+            "y": 10.0,
+            "z": 13.65685
+          },
+          "orientation": {
+            "x": 0,
+            "y": -0.382683,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 2.76964
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 3,
+                "z": 8
+              }
+            },
+            "textureLayout": {
+              "front": {
+                "offset": {
+                  "x": 56,
+                  "y": 48
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "fullbright"
+          }
+        },
+        {
+          "id": "18",
+          "name": "GlowOuterRailNorthEast",
+          "position": {
+            "x": 2.34315,
+            "y": 10.0,
+            "z": -13.65685
+          },
+          "orientation": {
+            "x": 0,
+            "y": -0.382683,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 2.76964
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 3,
+                "z": 8
+              }
+            },
+            "textureLayout": {
+              "back": {
+                "offset": {
+                  "x": 56,
+                  "y": 48
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "fullbright"
+          }
+        },
+        {
+          "id": "19",
+          "name": "GlowInnerRailNorthEast",
+          "position": {
+            "x": 13.65685,
+            "y": 10.0,
+            "z": -2.34315
+          },
+          "orientation": {
+            "x": 0,
+            "y": -0.382683,
+            "z": 0,
+            "w": 0.92388
+          },
+          "shape": {
+            "type": "box",
+            "offset": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "stretch": {
+              "x": 1.0,
+              "y": 1.0,
+              "z": 2.76964
+            },
+            "settings": {
+              "isPiece": false,
+              "size": {
+                "x": 3,
+                "y": 3,
+                "z": 8
+              }
+            },
+            "textureLayout": {
+              "back": {
+                "offset": {
+                  "x": 56,
+                  "y": 48
+                },
+                "mirror": {
+                  "x": false,
+                  "y": false
+                },
+                "angle": 0
+              }
+            },
+            "unwrapMode": "custom",
+            "visible": true,
+            "doubleSided": false,
+            "shadingMode": "fullbright"
           }
         }
       ]

@@ -11,6 +11,7 @@ A mod for the game [Hytale](https://hytale.com): build pipes, jump on, and slide
 - **Build freely.** Pipes connect by themselves and become straight parts, corners or slopes.
 - **Choose your corners.** The Slide Pipe turns at a sharp 90 degrees, the Smooth Slide Pipe cuts the corner at 45. Mix them as you like.
 - **Go diagonal.** Place pipes corner to corner and they become one straight diagonal bar. Diagonals climb and drop too.
+- **Glow in the dark.** The lines of the pipes light up, with a soft blue light around them.
 - **Slide the way you look.** Touch a pipe and you head for the end you are looking at.
 - **Gain speed.** From 6 up to 18 blocks per second, and you keep it in corners and on slopes.
 - **Jump off when you want.** You keep your momentum. Land on a pipe and you slide again.
