@@ -18,10 +18,12 @@ final class SlideAnimation {
     private SlideAnimation() {
     }
 
+    /** Shows the animation until {@link #stop}. */
     static void start(Ref<EntityStore> player, ComponentAccessor<EntityStore> entities) {
         AnimationUtils.playAnimation(player, SLOT, ANIMATION, SHOW_TO_THE_PLAYER, entities);
     }
 
+    /** Ends the animation of a slide. */
     static void stop(Ref<EntityStore> player, ComponentAccessor<EntityStore> entities) {
         AnimationUtils.stopAnimation(player, SLOT, SHOW_TO_THE_PLAYER, entities);
     }

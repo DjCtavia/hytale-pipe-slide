@@ -14,12 +14,14 @@ import org.junit.jupiter.api.Test;
 class CarriedSlideTest {
 
     private static final double TICK_SECONDS = 1 / 30.0;
+    private static final double BLOCKS_PER_TICK = 0.6;
     private static final double TOLERANCE = 1e-6;
 
     /** 10 blocks towards +X, a sharp corner, then 10 blocks towards +Z. */
     private final PipePath corner = new PipePath(List.of(
             new Vector3d(0, 0, 0), new Vector3d(10, 0, 0), new Vector3d(10, 0, 10)));
 
+    // Cutting the corner short loses one tick at most.
     @Test
     void theCarrierStaysOnThePipeAndTurnsWithIt() {
         PipeSlide slide = slide(corner, 18);
@@ -31,8 +33,7 @@ class CarriedSlideTest {
         }
 
         assertEquals(new Vector3d(0, 0, 1), slide.pipeDirection());
-        // A tick is 0.6 blocks: at most that is lost by cutting the corner short.
-        assertEquals(18, corner.nearest(carrier).distanceAlong(), 0.6);
+        assertEquals(18, corner.nearest(carrier).distanceAlong(), BLOCKS_PER_TICK);
     }
 
     @Test
@@ -48,11 +49,11 @@ class CarriedSlideTest {
         assertEquals(0, carrier.distance(10, 0, 10), TOLERANCE);
     }
 
+    // Three blocks straight on past the corner, and pushed back towards the pipe since.
     @Test
     void aPlayerThrownOffIsTakenBackToThePipeWhereTheyShouldBe() {
         PipeSlide slide = slide(corner, 18);
         slide.follow(new Vector3d(9, 0, 0));
-        // Three blocks straight on past the corner, and pushed back towards the pipe since.
         Vector3d thrownOff = new Vector3d(13, 0, 1);
         slide.recentPushes().add(new Vector3d(-18, 0, 18), 0.1);
         assertTrue(slide.follow(thrownOff).needsCarrier());

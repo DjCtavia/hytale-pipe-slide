@@ -15,9 +15,9 @@ class PlayerPingTest {
         assertEquals(0.15, PlayerPing.seconds(150_000), 1e-9);
     }
 
+    // Hytale's average is 0 until its first sample.
     @Test
     void isZeroBeforeAnyPingIsMeasured() {
-        // Hytale's average is 0 until its first sample.
         assertEquals(0, PlayerPing.seconds(0));
     }
 

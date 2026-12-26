@@ -1,5 +1,7 @@
 package dev.pipeslide.screenshots;
 
+import com.hypixel.hytale.component.Component;
+import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.math.vector.Rotation3f;
 import com.hypixel.hytale.math.vector.Transform;
@@ -61,6 +63,7 @@ final class PhotoSession {
         this.window = window;
     }
 
+    /** Sends the player to the photo world. {@link #step} does the rest. */
     void start() {
         photoWorld.world().execute(() -> photoWorld.light(Shot.ALL.getFirst().light()));
         teleport(home, new Teleport(photoWorld.world(), PhotoWorld.room(), new Rotation3f()));
@@ -81,27 +84,9 @@ final class PhotoSession {
         stageSeconds += dtSeconds;
         switch (stage) {
             case ARRIVE -> arrive();
-            case SETTLE -> {
-                slide(dtSeconds);
-                if (stageSeconds > settleSeconds) {
-                    shoot();
-                }
-            }
-            case SAVE -> {
-                if (stageSeconds > SAVE_SECONDS) {
-                    say(shot.name() + window.savePicture(shot.name()).map(file -> ": saved")
-                            .orElse(": not taken. Is the game in front, and F12 its screenshot key?"));
-                    next();
-                }
-            }
-            case FILM -> {
-                slide(dtSeconds);
-                if (film.isDone()) {
-                    say(shot.name() + (film.isCompletedExceptionally()
-                            ? ": not filmed. Is ffmpeg installed? See photos/ffmpeg.log" : ": filmed"));
-                    next();
-                }
-            }
+            case SETTLE -> settle(dtSeconds);
+            case SAVE -> save();
+            case FILM -> film(dtSeconds);
             case LEFT -> { }
         }
     }
@@ -111,6 +96,7 @@ final class PhotoSession {
         if (slider == null && isHere() && photoWorld.isAwake(circuit.feet(start))) {
             slider = Slider.like(player.getReference(), circuit, start);
         }
+
         if (stageSeconds < ARRIVAL_SECONDS) {
             return;
         }
@@ -120,30 +106,64 @@ final class PhotoSession {
         next();
     }
 
+    private void settle(double dtSeconds) throws IOException {
+        slide(dtSeconds);
+        if (stageSeconds > settleSeconds) {
+            shoot();
+        }
+    }
+
+    private void save() throws IOException {
+        if (stageSeconds <= SAVE_SECONDS) {
+            return;
+        }
+        say(shot.name() + window.savePicture(shot.name()).map(file -> ": saved")
+                .orElse(": not taken. Is the game in front, and F12 its screenshot key?"));
+        next();
+    }
+
+    private void film(double dtSeconds) {
+        slide(dtSeconds);
+        if (!film.isDone()) {
+            return;
+        }
+        say(shot.name() + (film.isCompletedExceptionally()
+                ? ": not filmed. Is ffmpeg installed? See photos/ffmpeg.log" : ": filmed"));
+        next();
+    }
+
     private void next() {
         if (!shots.hasNext()) {
             say("All done: they are in the folder photos of the server");
             leave();
             return;
         }
+
         Shot previous = shot;
         shot = shots.next();
         boolean isNewLight = previous == null || previous.light() != shot.light();
         settleSeconds = isNewLight ? NEW_LIGHT_SECONDS : SETTLE_SECONDS;
+
         photoWorld.light(shot.light());
-        // Again for each shot, as the messages bring the chat back.
+        // The messages of the last shot brought the chat back.
         hud().setVisibleHudComponents(player, Set.of());
+        placeSubject();
+        aim();
+        enter(Stage.SETTLE);
+    }
+
+    /** Puts the one who slides, the player or their double, where the shot starts. */
+    private void placeSubject() {
         along = shot.along();
         if (shot.isByPlayer()) {
             slider.remove();
             teleport(photoWorld.world(), Teleport.createForPlayer(circuit.feet(along), circuit.pipe(along)));
-        } else {
-            slider.moveTo(circuit, along);
-            slider.balance();
-            sendToRoom();
+            return;
         }
-        aim();
-        enter(Stage.SETTLE);
+
+        slider.moveTo(circuit, along);
+        slider.balance();
+        sendToRoom();
     }
 
     /** Back to the room, for a player who fell before its floor was there for their game. */
@@ -161,6 +181,7 @@ final class PhotoSession {
             along += SlideSettings.DEFAULT.maxSpeed() * dtSeconds;
             slider.moveTo(circuit, along);
         }
+
         if (shot.isVideo()) {
             aim();
         }
@@ -176,10 +197,11 @@ final class PhotoSession {
         if (shot.isVideo()) {
             film = window.film(shot.name(), shot.videoSeconds());
             enter(Stage.FILM);
-        } else {
-            window.takePicture();
-            enter(Stage.SAVE);
+            return;
         }
+
+        window.takePicture();
+        enter(Stage.SAVE);
     }
 
     private void leave() {
@@ -189,13 +211,19 @@ final class PhotoSession {
         } catch (IOException e) {
             ScreenshotsPlugin.LOG.atWarning().withCause(e).log("The keyboard program did not close");
         }
+
         if (isHere()) {
-            player.getPacketHandler().writeNoCache(new SetServerCamera(ClientCameraView.Custom, false, null));
-            hud().resetVisibleHudComponents(player);
-            teleport(photoWorld.world(),
-                    new Teleport(home, homePosition.getPosition(), homePosition.getRotation()));
+            sendHome();
         }
         HytaleServer.get().getTaskScheduler().schedule(PhotoWorld::close, LEAVE_SECONDS, TimeUnit.SECONDS);
+    }
+
+    /** Gives the player their camera and their screen back, and returns them to where they were. */
+    private void sendHome() {
+        player.getPacketHandler().writeNoCache(new SetServerCamera(ClientCameraView.Custom, false, null));
+        hud().resetVisibleHudComponents(player);
+        teleport(photoWorld.world(),
+                new Teleport(home, homePosition.getPosition(), homePosition.getRotation()));
     }
 
     private void enter(Stage next) {
@@ -216,19 +244,19 @@ final class PhotoSession {
     }
 
     private Vector3d position() {
-        if (!isHere()) {
-            throw new IllegalStateException("the player left");
-        }
-        Ref<EntityStore> entity = player.getReference();
-        return entity.getStore().getComponent(entity, TransformComponent.getComponentType()).getPosition();
+        return component(TransformComponent.getComponentType()).getPosition();
     }
 
     private HudManager hud() {
+        return component(Player.getComponentType()).getHudManager();
+    }
+
+    private <T extends Component<EntityStore>> T component(ComponentType<EntityStore, T> type) {
         if (!isHere()) {
             throw new IllegalStateException("the player left");
         }
         Ref<EntityStore> entity = player.getReference();
-        return entity.getStore().getComponent(entity, Player.getComponentType()).getHudManager();
+        return entity.getStore().getComponent(entity, type);
     }
 
     private void teleport(World from, Teleport teleport) {

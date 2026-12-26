@@ -12,6 +12,7 @@ record PipeTrack(PipePath path, List<Step> steps) {
      * The track from a pipe, through one of its open sides.
      *
      * @param sidesAt the sides of the block at a position
+     * @throws IllegalArgumentException if the pipe is not open on this side
      */
     static PipeTrack from(Vector3ic startPipe, Vector3ic startSide, Function<Vector3ic, PipeSides> sidesAt) {
         return of(ConnectedPipes.stepsFrom(startPipe, startSide, sidesAt));

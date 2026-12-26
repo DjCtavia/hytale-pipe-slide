@@ -29,12 +29,15 @@ final class PhotosCommand extends AbstractAsyncCommand {
             context.sendMessage(Message.raw("The photos are already being taken"));
             return CompletableFuture.completedFuture(null);
         }
+
         if (!context.isPlayer()) {
             return PhotoWorld.open().thenAccept(world -> { });
         }
+
         Ref<EntityStore> entity = context.senderAsPlayerRef();
         World home = entity.getStore().getExternalData().getWorld();
         context.sendMessage(Message.raw("Taking the photos: about 3 minutes. Keep the game in front, touch nothing"));
+
         return CompletableFuture.supplyAsync(() -> {
             PlayerRef player = entity.getStore().getComponent(entity, PlayerRef.getComponentType());
             return new Traveller(player, new Transform(player.getTransform()));

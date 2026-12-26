@@ -33,6 +33,7 @@ final class GameWindow implements AutoCloseable {
         this.keyboard = keyboard;
     }
 
+    /** @param jar the file of this plugin, which has the program that presses the keys */
     static GameWindow open(Path jar) throws IOException {
         Files.createDirectories(FOLDER);
         return new GameWindow(KeyPress.start(jar));
@@ -49,16 +50,20 @@ final class GameWindow implements AutoCloseable {
         if (!Files.isDirectory(GAME_PICTURES)) {
             return Optional.empty();
         }
-        Optional<Path> newest;
-        try (Stream<Path> pictures = Files.list(GAME_PICTURES)) {
-            newest = pictures.filter(file -> modified(file).compareTo(pictureTime) > 0)
-                    .max(Comparator.comparing(GameWindow::modified));
-        }
+        Optional<Path> newest = newestPicture();
         if (newest.isEmpty()) {
             return Optional.empty();
         }
         return Optional.of(Files.copy(newest.get(), FOLDER.resolve(name + ".png"),
                 StandardCopyOption.REPLACE_EXISTING));
+    }
+
+    /** The last picture the game saved since the key was pressed. */
+    private Optional<Path> newestPicture() throws IOException {
+        try (Stream<Path> pictures = Files.list(GAME_PICTURES)) {
+            return pictures.filter(file -> modified(file).compareTo(pictureTime) > 0)
+                    .max(Comparator.comparing(GameWindow::modified));
+        }
     }
 
     /**
@@ -75,10 +80,12 @@ final class GameWindow implements AutoCloseable {
     }
 
     private static Process startFilm(String name, int seconds) {
-        ProcessBuilder ffmpeg = new ProcessBuilder("ffmpeg", "-y", "-loglevel", "warning", "-f", "lavfi", "-i", GAME_WINDOW,
-                "-t", Integer.toString(seconds), "-c:v", "h264_nvenc", "-cq", "20", "-pix_fmt", "yuv420p",
+        ProcessBuilder ffmpeg = new ProcessBuilder("ffmpeg", "-y", "-loglevel", "warning",
+                "-f", "lavfi", "-i", GAME_WINDOW, "-t", Integer.toString(seconds),
+                "-c:v", "h264_nvenc", "-cq", "20", "-pix_fmt", "yuv420p",
                 "-movflags", "+faststart", FOLDER.resolve(name + ".mp4").toString())
                 .redirectErrorStream(true).redirectOutput(FOLDER.resolve("ffmpeg.log").toFile());
+
         try {
             return ffmpeg.start();
         } catch (IOException e) {
@@ -91,11 +98,11 @@ final class GameWindow implements AutoCloseable {
         keyboard.close();
     }
 
+    /** A file deleted meanwhile counts as older than any other. */
     private static FileTime modified(Path file) {
         try {
             return Files.getLastModifiedTime(file);
         } catch (IOException e) {
-            // Deleted meanwhile: older than any other.
             return FileTime.fromMillis(0);
         }
     }

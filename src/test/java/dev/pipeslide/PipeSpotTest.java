@@ -37,9 +37,9 @@ class PipeSpotTest {
         assertFalse(spotAt(10, 0, 0).canStartSlide());
     }
 
+    // Half a block beside the pipe: pulled back at 0.5 * 6 blocks per second.
     @Test
     void theSlideVelocityFollowsThePipeAndPullsBackToIt() {
-        // Half a block beside the pipe: pulled back at 0.5 * 6 blocks per second.
         Vector3d velocity = spotAt(5, 0, 0.5).slideVelocity(10, new Vector3d(99, 99, 99));
 
         assertEquals(new Vector3d(10, 0, -3), velocity);

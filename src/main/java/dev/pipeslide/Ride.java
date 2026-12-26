@@ -24,6 +24,7 @@ final class Ride {
         return carrier;
     }
 
+    /** Where the carrier is. The ride's own vector, moved by the caller. */
     Vector3d position() {
         return position;
     }
@@ -55,6 +56,7 @@ final class Ride {
         return isLaunched;
     }
 
+    /** Notes that the first push of a jump was sent. */
     void rememberLaunch() {
         isLaunched = true;
     }

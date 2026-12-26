@@ -19,9 +19,9 @@ record Shot(String name, Light light, Framing framing, double along, int videoSe
     /** @param dayProgress time of the day, from 0 (midnight) to 1; 0.5 is noon */
     enum Light {
         DAY(0.42, "Zone1_Sunny"),
-        // 19:00, when the sky of this weather is the reddest.
+        /** 19:00, when the sky of this weather is the reddest. */
         EVENING(0.79, "Zone1_Sunny"),
-        // 20:10: the sky is not quite black yet.
+        /** 20:10: the sky is not quite black yet. */
         NIGHT(0.84, "Zone1_Azurewood_Fireflies");
 
         final double dayProgress;
@@ -42,6 +42,7 @@ record Shot(String name, Light light, Framing framing, double along, int videoSe
     /** One lap, at the speed of a slide. */
     private static final int LAP_SECONDS = 18;
 
+    /** The first person comes last, as the double leaves the circuit to the player. */
     static final List<Shot> ALL = List.of(
             picture("overview_day", Light.DAY, OVERVIEW, 300),
             picture("river_day", Light.DAY, RIVER, 263),
@@ -54,7 +55,6 @@ record Shot(String name, Light light, Framing framing, double along, int videoSe
             picture("river_night", Light.NIGHT, RIVER, 263),
             picture("slide_night", Light.NIGHT, Framing.beside(80, 8, 4.5f, 60), 243),
             video("video_outside_night", Light.NIGHT),
-            // Last, as the double leaves the circuit to the player.
             new Shot("video_first_person_day", Light.DAY, Framing.firstPerson(8, 75), 0, LAP_SECONDS, true));
 
     private static Shot picture(String name, Light light, Framing framing, double along) {

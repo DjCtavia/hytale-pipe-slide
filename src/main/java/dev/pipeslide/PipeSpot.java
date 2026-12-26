@@ -10,6 +10,7 @@ public record PipeSpot(
     private static final double SAME_DIRECTION = 0.999;
     private static final double FLAT = 0.001;
 
+    /** Whether a player here is close enough to the pipe, and not above it in the air or past its end. */
     public boolean canStartSlide() {
         boolean isTooHigh = -toPipe.y() > SlideConfig.START_HEIGHT;
         return distance <= SlideConfig.START_DISTANCE && !isTooHigh && !isPastEnd;
@@ -25,10 +26,12 @@ public record PipeSpot(
         return distance > SlideConfig.AWAY_DISTANCE || isPastEnd;
     }
 
+    /** Whether the player stands on the bar. */
     public boolean isCarriedByPipe() {
         return distance <= SlideConfig.CARRIED_DISTANCE;
     }
 
+    /** Whether the pipe goes up or down here. */
     public boolean isSloped() {
         return Math.abs(direction.y()) > FLAT;
     }
@@ -38,12 +41,14 @@ public record PipeSpot(
         return direction.dot(other.direction) > SAME_DIRECTION;
     }
 
-    /** Writes into {@code velocity} the speed along the pipe plus the pull back to it, and returns it. */
+    /**
+     * Writes into {@code velocity} the speed along the pipe plus the pull back to it, and returns it. Past the end, the
+     * pull is only sideways.
+     */
     public Vector3d slideVelocity(double speedBlocksPerSecond, Vector3d velocity) {
         velocity.set(direction).mul(speedBlocksPerSecond).fma(SlideConfig.CENTRE_PULL, toPipe);
         if (isPastEnd) {
-            // A position predicted past the end must only be pulled sideways, or the slide would
-            // brake to a stop just before the real player gets there.
+            // Only a predicted position is there: pulled back, the real player would stop just before the end.
             velocity.fma(-SlideConfig.CENTRE_PULL * toPipe.dot(direction), direction);
         }
         return velocity;

@@ -37,6 +37,7 @@ final class Circuit {
         this.points = points;
     }
 
+    /** The one in the resources of this plugin. */
     static Circuit read() {
         try (BufferedReader file = new BufferedReader(new InputStreamReader(
                 Circuit.class.getResourceAsStream(FILE), StandardCharsets.UTF_8))) {

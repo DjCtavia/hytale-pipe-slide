@@ -15,23 +15,22 @@ public final class PipeSlide implements Component<EntityStore> {
     public static ComponentType<EntityStore, PipeSlide> TYPE;
 
     private final SlideSettings settings;
+    private final RecentPushes recentPushes;
+    private final Vector3d pipeDirection;
+    private final SlidePose pose = new SlidePose();
+
     private PipeTrack track;
     private double speedBlocksPerSecond;
     private double distanceAlong;
     private double secondsSinceHold = Double.MAX_VALUE;
     private boolean hasJumped;
-    // Reused every tick for the push, to avoid creating a vector each time.
+    private Ride ride;
+
+    // Reused every tick, to avoid creating vectors each time and to never touch the player's real position.
     private final Vector3d pushVelocity = new Vector3d();
-    // Reused every tick, like the push.
     private final Vector3d holdVelocity = new Vector3d();
-    private final RecentPushes recentPushes;
-    // Reused every tick, so that predicting never touches the player's real position.
     private final Vector3d predictedPosition = new Vector3d();
     private final Vector3d positionOnPipe = new Vector3d();
-
-    private final Vector3d pipeDirection;
-    private final SlidePose pose = new SlidePose();
-    private Ride ride;
 
     /** @param settings those of the world as the slide starts: it keeps them to its end */
     PipeSlide(PipeTrack track, double speedBlocksPerSecond, SlideSettings settings) {
@@ -47,6 +46,7 @@ public final class PipeSlide implements Component<EntityStore> {
         this.pipeDirection = track.path().startDirection();
     }
 
+    /** Those the player may not have felt yet. The slide's own list, not a copy. */
     public RecentPushes recentPushes() {
         return recentPushes;
     }
@@ -82,6 +82,7 @@ public final class PipeSlide implements Component<EntityStore> {
         return speedBlocksPerSecond;
     }
 
+    /** Gains the speed of one step, up to the fastest of the settings. */
     void speedUp(double dtSeconds) {
         speedBlocksPerSecond = SlideSpeed.nextSpeed(speedBlocksPerSecond, dtSeconds, settings);
     }
@@ -91,6 +92,7 @@ public final class PipeSlide implements Component<EntityStore> {
         speedBlocksPerSecond = 0;
     }
 
+    /** Whether {@link #stop} was called: the slide must end. */
     boolean isStopped() {
         return speedBlocksPerSecond == 0;
     }
@@ -156,6 +158,7 @@ public final class PipeSlide implements Component<EntityStore> {
         return spot;
     }
 
+    /** The current push, in blocks per second. The same vector each time, to write the next one into. */
     public Vector3d pushVelocity() {
         return pushVelocity;
     }
@@ -165,6 +168,7 @@ public final class PipeSlide implements Component<EntityStore> {
         return holdVelocity.set(0, pushVelocity.y + SlideConfig.GRAVITY_LIFT, 0);
     }
 
+    /** Notes that the player jumped, for the next {@link #takeJump}. */
     public void rememberJump() {
         hasJumped = true;
     }
@@ -191,11 +195,11 @@ public final class PipeSlide implements Component<EntityStore> {
         return holdVelocity.set(0, jumpBlocksPerSecond, 0);
     }
 
-    /** The last push: the player's own velocity, so that they keep their momentum. Reuses the push. */
+    /** The last push: the player's own velocity, without the upward speed of a jump. Reuses the push. */
     public Vector3d exitVelocity(Vector3dc playerVelocity, boolean isJumping) {
         pushVelocity.set(playerVelocity);
         if (isJumping) {
-            // This push arrives a round trip after the jump began: its upward speed would be a second jump.
+            // This push arrives a round trip after the jump began, and would be a second one.
             pushVelocity.y = 0;
         }
         return pushVelocity;
@@ -215,7 +219,6 @@ public final class PipeSlide implements Component<EntityStore> {
 
     @Override
     public Component<EntityStore> clone() {
-        // A track never changes once built, so both copies can share it.
         PipeSlide copy = new PipeSlide(track, speedBlocksPerSecond, settings, recentPushes.copy());
         copy.distanceAlong = distanceAlong;
         copy.ride = ride;

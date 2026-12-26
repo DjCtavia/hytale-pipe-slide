@@ -53,6 +53,7 @@ public final class SlideSettings {
     private SlideSettings() {
     }
 
+    /** Those of a world, or {@link #DEFAULT} if its config has no section for the slides. */
     static SlideSettings of(World world) {
         GameplayConfig config = world.getGameplayConfig();
         SlideSettings settings = config.getPluginConfig().get(SlideSettings.class);

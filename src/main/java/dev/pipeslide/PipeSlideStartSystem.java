@@ -19,7 +19,10 @@ import javax.annotation.Nonnull;
 import org.joml.Vector3d;
 import org.joml.Vector3ic;
 
-/** Starts a slide when a player who is not sliding reaches a pipe. */
+/**
+ * Starts a slide when a player who is not sliding reaches a pipe. The direction is chosen here once: the slide keeps
+ * its path whatever the player looks at next.
+ */
 public final class PipeSlideStartSystem extends EntityTickingSystem<EntityStore> {
 
     private final Query<EntityStore> query = Query.and(PlayerRef.getComponentType(),
@@ -37,41 +40,51 @@ public final class PipeSlideStartSystem extends EntityTickingSystem<EntityStore>
     @Override
     public void tick(float dtSeconds, int index, @Nonnull ArchetypeChunk<EntityStore> chunk,
             @Nonnull Store<EntityStore> store, @Nonnull CommandBuffer<EntityStore> commandBuffer) {
-        // A jump ends a slide, so the pipe must not catch the player again before the jump is over.
-        boolean isJumping = chunk.getComponent(index, MovementStatesComponent.getComponentType())
-                .getMovementStates().jumping;
         Vector3d playerVelocity = chunk.getComponent(index, Velocity.getComponentType()).getClientVelocity();
-        if (isJumping || playerVelocity.y > SlideConfig.RISING_SPEED) {
+        boolean isStillJumping = playerVelocity.y > SlideConfig.RISING_SPEED
+                || chunk.getComponent(index, MovementStatesComponent.getComponentType()).getMovementStates().jumping;
+        if (isStillJumping) {
             return;
         }
+
         Vector3d position = chunk.getComponent(index, TransformComponent.getComponentType()).getPosition();
         ChunkStore chunks = store.getExternalData().getWorld().getChunkStore();
         Vector3ic pipe = PlacedPipes.pipeUnder(position, chunks);
         if (pipe == null) {
             return;
         }
-        PlayerRef player = chunk.getComponent(index, PlayerRef.getComponentType());
-        // The direction is chosen here once: the slide keeps this path whatever the player looks at next.
+
         HeadRotation head = chunk.getComponent(index, HeadRotation.getComponentType());
-        PipeSides sides = PlacedPipes.sidesAt(pipe, chunks);
         Vector3ic side = ConnectedPipes.startSide(pipe, head.getDirection(),
                 block -> PlacedPipes.sidesAt(block, chunks));
-        // This pipe alone first: the others are only followed when a slide does start.
-        PipeSpot startSpot = PipeTrack
-                .from(pipe, side, block -> block.equals(pipe) ? sides : PipeSides.NONE).path().nearest(position);
+        // This pipe alone: the others are only read when a slide does start, as this runs on every tick near a pipe.
+        PipeSpot startSpot = pathOfOnePipe(pipe, side, PlacedPipes.sidesAt(pipe, chunks)).nearest(position);
         if (!startSpot.canStartSlide()
                 || PlacedPipes.isWayBlocked(position, startSpot.direction(), chunks)) {
             return;
         }
+
         PipeTrack track = PipeTrack.from(pipe, side, block -> PlacedPipes.sidesAt(block, chunks));
         SlideSettings settings = SlideSettings.of(store.getExternalData().getWorld());
         double speed = SlideSpeed.startSpeed(playerVelocity.dot(startSpot.direction()), settings);
+        start(new PipeSlide(track, speed, settings), index, chunk, commandBuffer);
+    }
+
+    private static PipePath pathOfOnePipe(Vector3ic pipe, Vector3ic side, PipeSides sides) {
+        return PipeTrack.from(pipe, side, block -> block.equals(pipe) ? sides : PipeSides.NONE).path();
+    }
+
+    private static void start(PipeSlide slide, int index, ArchetypeChunk<EntityStore> chunk,
+            CommandBuffer<EntityStore> commandBuffer) {
         Ref<EntityStore> entity = chunk.getReferenceTo(index);
-        commandBuffer.addComponent(entity, PipeSlide.TYPE, new PipeSlide(track, speed, settings));
+        PlayerRef player = chunk.getComponent(index, PlayerRef.getComponentType());
+        commandBuffer.addComponent(entity, PipeSlide.TYPE, slide);
         SlideAnimation.start(entity, commandBuffer);
         WalkingKeys.disable(player, chunk.getComponent(index, MovementManager.getComponentType()));
+
         PipeSlidePlugin.DEBUG_LOG.atFine().log("Slide of %s started on a pipe of %.1f blocks "
                 + "at %.0f blocks per second, round trip %.3f s",
-                player.getUsername(), track.path().length(), speed, PlayerPing.roundTripSeconds(player));
+                player.getUsername(), slide.track().path().length(), slide.speedBlocksPerSecond(),
+                PlayerPing.roundTripSeconds(player));
     }
 }

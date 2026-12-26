@@ -15,6 +15,7 @@ public final class RecentPushes {
     private int size;
     private double durationSeconds;
 
+    /** @param capacity pushes kept at most */
     public RecentPushes(int capacity) {
         velocities = new Vector3d[capacity];
         dtSeconds = new double[capacity];
@@ -55,6 +56,7 @@ public final class RecentPushes {
         return size;
     }
 
+    /** How long the remembered pushes last together. */
     public double durationSeconds() {
         return durationSeconds;
     }
@@ -64,6 +66,7 @@ public final class RecentPushes {
         return velocities[slotOf(index)];
     }
 
+    /** The same pushes, which no longer change with these. */
     public RecentPushes copy() {
         RecentPushes copy = new RecentPushes(velocities.length);
         for (int index = 0; index < size; index++) {
@@ -81,7 +84,7 @@ public final class RecentPushes {
         oldest = slotOf(1);
         size--;
         if (size == 0) {
-            // Clears what rounding left behind.
+            // Without pushes nothing must remain, not even what rounding left behind.
             durationSeconds = 0;
         }
     }

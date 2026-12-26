@@ -97,12 +97,12 @@ class PipeSlideTest {
         return new PipeTrack(new PipePath(List.of(points)), List.of());
     }
 
+    // The 3 blocks per second of the push, plus 1 against gravity.
     @Test
     void thePlayerIsHeldAtTheHeightOfThePipeWithoutBeingMovedSideways() {
         PipeSlide slide = slide();
         slide.pushVelocity().set(12, 3, -2);
 
-        // The 3 blocks per second of the push, plus 1 against gravity.
         assertEquals(new Vector3d(0, 4, 0), slide.holdVelocity());
         assertEquals(new Vector3d(12, 3, -2), slide.pushVelocity());
     }

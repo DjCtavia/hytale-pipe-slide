@@ -65,7 +65,19 @@ final class PhotoWorld {
 
     /** As the game generates it. */
     static CompletableFuture<PhotoWorld> openLand() {
+        WorldConfig config;
+        try {
+            config = config();
+        } catch (IOException e) {
+            return CompletableFuture.failedFuture(e);
+        }
+
         Universe universe = Universe.get();
+        return universe.makeWorld(NAME, universe.validateWorldPath(NAME), config)
+                .thenCompose(world -> new PhotoWorld(world).load());
+    }
+
+    private static WorldConfig config() throws IOException {
         WorldConfig config = new WorldConfig();
         config.setDeleteOnUniverseStart(true);
         config.setDeleteOnRemove(true);
@@ -75,14 +87,10 @@ final class PhotoWorld {
         config.setGameTimePaused(true);
         config.setSeed(SEED);
         config.setChunkStorageProvider(EmptyChunkStorageProvider.INSTANCE);
-        try {
-            config.setWorldGenProvider(IWorldGenProvider.CODEC.decodeJson(
-                    RawJsonReader.fromJsonString(GENERATOR), new ExtraInfo()));
-        } catch (IOException e) {
-            return CompletableFuture.failedFuture(e);
-        }
-        return universe.makeWorld(NAME, universe.validateWorldPath(NAME), config)
-                .thenCompose(world -> new PhotoWorld(world).load());
+        config.setWorldGenProvider(IWorldGenProvider.CODEC.decodeJson(
+                RawJsonReader.fromJsonString(GENERATOR), new ExtraInfo()));
+
+        return config;
     }
 
     private CompletableFuture<PhotoWorld> load() {
@@ -111,10 +119,11 @@ final class PhotoWorld {
             for (int z = -1; z <= 1; z++) {
                 for (int y = -1; y <= ROOM_HEIGHT; y++) {
                     boolean isInside = x == 0 && z == 0 && y >= 0 && y < ROOM_HEIGHT;
-                    if (!isInside) {
-                        blocks.addBlockAtLocalPos(ROOM.x + x - START.x, ROOM.y + y - START.y, ROOM.z + z - START.z,
-                                wall, 0, 0, 0);
+                    if (isInside) {
+                        continue;
                     }
+                    blocks.addBlockAtLocalPos(ROOM.x + x - START.x, ROOM.y + y - START.y, ROOM.z + z - START.z,
+                            wall, 0, 0, 0);
                 }
             }
         }
@@ -142,6 +151,7 @@ final class PhotoWorld {
         return world;
     }
 
+    /** Where the player stands in the room. */
     static Vector3d room() {
         return new Vector3d(ROOM).add(0.5, 0, 0.5);
     }
@@ -151,6 +161,7 @@ final class PhotoWorld {
         newSession.start();
     }
 
+    /** The session in progress, empty in any other world. */
     static Optional<PhotoSession> sessionIn(World world) {
         return is(world) ? Optional.ofNullable(session) : Optional.empty();
     }
@@ -159,6 +170,7 @@ final class PhotoWorld {
         return world.getName().equals(NAME);
     }
 
+    /** Ends the session and removes the world, with everything in it. */
     static void close() {
         session = null;
         Universe.get().removeWorldAsync(NAME);

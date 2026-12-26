@@ -217,11 +217,11 @@ class ConnectedPipesTest {
         }
     }
 
+    // The last pipe lies across the end of the two others.
     @Test
     void aPipeAlongsideIsNotFollowed() {
         place(0, 0, 0, PipeSides.STRAIGHT, Rotation.None);
         place(0, 0, 1, PipeSides.STRAIGHT, Rotation.None);
-        // Across the end of the pipe: the two do not join.
         place(0, 0, 2, PipeSides.STRAIGHT, Rotation.Ninety);
 
         assertPoints(pointsFrom(0, 0, 0, SOUTH), new Vector3d(0.5, 0.64, 0), new Vector3d(0.5, 0.64, 2));

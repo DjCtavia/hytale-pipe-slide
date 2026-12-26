@@ -23,11 +23,15 @@ final class ConnectedPipes {
     static Vector3ic startSide(Vector3ic pipe, Vector3dc look, Function<Vector3ic, PipeSides> sidesAt) {
         PipeSides sides = sidesAt.apply(pipe);
         Vector3ic lookedAt = sides.towards(look);
+        if (!sides.isLookedAcross(look)) {
+            return lookedAt;
+        }
+
         Vector3ic other = sides.other(lookedAt);
-        boolean isOtherBetter = sides.isLookedAcross(look)
-                && stepAfter(new Step(pipe, other, lookedAt, sides), sidesAt) == null
-                && stepAfter(new Step(pipe, lookedAt, other, sides), sidesAt) != null;
-        return isOtherBetter ? other : lookedAt;
+        boolean lookedAtGoesOn = stepAfter(new Step(pipe, other, lookedAt, sides), sidesAt) != null;
+        boolean otherGoesOn = stepAfter(new Step(pipe, lookedAt, other, sides), sidesAt) != null;
+
+        return !lookedAtGoesOn && otherGoesOn ? other : lookedAt;
     }
 
     /**
@@ -35,6 +39,7 @@ final class ConnectedPipes {
      * ring is followed once.
      *
      * @param sidesAt the sides of the block at a position
+     * @throws IllegalArgumentException if the pipe is not open on this side
      */
     static List<Step> stepsFrom(Vector3ic startPipe, Vector3ic startSide, Function<Vector3ic, PipeSides> sidesAt) {
         PipeSides startSides = sidesAt.apply(startPipe);
@@ -49,20 +54,29 @@ final class ConnectedPipes {
         for (Step step : known) {
             visited.add(step.pipe());
         }
+
         Step next = stepAfter(steps.getLast(), sidesAt);
         while (next != null && steps.size() < SlideConfig.MAX_PATH_PIPES && visited.add(next.pipe())) {
             steps.add(next);
             next = stepAfter(next, sidesAt);
         }
+
         return steps;
     }
 
-    /** The pipe that joins the side a step leaves by, or null. */
+    /**
+     * The pipe that joins the side a step leaves by, on the same floor or the one below, or null.
+     */
     static Step stepAfter(Step step, Function<Vector3ic, PipeSides> sidesAt) {
         Vector3ic sameFloor = step.pipe().add(step.exitSide(), new Vector3i());
         Step next = stepTo(sameFloor, step, sidesAt);
-        // The high end of a slope is one block above it, so a slope going down is one floor lower.
-        return next != null ? next : stepTo(sameFloor.sub(0, 1, 0, new Vector3i()), step, sidesAt);
+        if (next != null) {
+            return next;
+        }
+
+        // The high end of a slope leads to the block above it, so a slope going down is one floor lower.
+        Vector3ic floorBelow = sameFloor.sub(0, 1, 0, new Vector3i());
+        return stepTo(floorBelow, step, sidesAt);
     }
 
     private static Step stepTo(Vector3ic candidate, Step from, Function<Vector3ic, PipeSides> sidesAt) {

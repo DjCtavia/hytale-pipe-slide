@@ -40,45 +40,59 @@ final class RideSystem extends EntityTickingSystem<EntityStore> {
         if (!slide.isCarried()) {
             return;
         }
-        Ride ride = slide.ride();
+
         Archetype<EntityStore> archetype = chunk.getArchetype();
-        if (archetype.contains(PendingTeleport.getComponentType())) {
-            // The game has already taken the player off the carrier, and they must stay where it sends them.
+        boolean isTakenOffByTheGame = archetype.contains(PendingTeleport.getComponentType());
+        if (isTakenOffByTheGame) {
             end(index, chunk, commandBuffer);
             return;
         }
+
+        Ride ride = slide.ride();
         if (ride.hasLetGo()) {
             launch(slide, index, chunk, commandBuffer);
             return;
         }
+
         boolean isJumping = slide.takeJump();
         boolean isOff = !ride.carrier().isValid() || !archetype.contains(MountedComponent.getComponentType());
         if (isJumping || isOff) {
             letGo(ride, isJumping, index, chunk, commandBuffer);
             return;
         }
-        ChunkStore chunks = store.getExternalData().getWorld().getChunkStore();
+
+        boolean isOver = moveOn(slide, dtSeconds, store.getExternalData().getWorld().getChunkStore());
+        if (isOver) {
+            letGo(ride, false, index, chunk, commandBuffer);
+            return;
+        }
+
+        Carrier.move(ride.carrier(), ride.position(), store);
+    }
+
+    /** Takes the ride one step along the pipe. Returns whether the slide is over: the pipe ends, or is blocked. */
+    private static boolean moveOn(PipeSlide slide, double dtSeconds, ChunkStore chunks) {
         if (slide.isNearTheEnd()) {
             slide.lookFurther(block -> PlacedPipes.sidesAt(block, chunks));
         }
         slide.speedUp(dtSeconds);
-        boolean isPastEnd = slide.moveAlong(ride.position(), dtSeconds).isPastEnd();
+        Vector3d position = slide.ride().position();
+        boolean isPastEnd = slide.moveAlong(position, dtSeconds).isPastEnd();
+
         // A passenger goes through walls: their game does not check what they bump into.
-        boolean isBlocked = PlacedPipes.isWayBlocked(ride.position(), slide.pipeDirection(), chunks);
+        boolean isBlocked = PlacedPipes.isWayBlocked(position, slide.pipeDirection(), chunks);
         if (isBlocked) {
             slide.stop();
         }
-        if (isPastEnd || isBlocked) {
-            letGo(ride, false, index, chunk, commandBuffer);
-            return;
-        }
-        Carrier.move(ride.carrier(), ride.position(), store);
+
+        return isPastEnd || isBlocked;
     }
 
-    /** Takes the player off. Their game only feels a push once they are, so the launch waits for the next tick. */
+    /** Takes the player off the carrier. {@link #launch} follows on the next tick. */
     private static void letGo(Ride ride, boolean isJumping, int index, ArchetypeChunk<EntityStore> chunk,
             CommandBuffer<EntityStore> commandBuffer) {
         Ref<EntityStore> player = chunk.getReferenceTo(index);
+        // Their game only feels a push once they are off, so the launch waits for the next tick.
         ride.letGo(isJumping);
         commandBuffer.tryRemoveComponent(player, MountedComponent.getComponentType());
         // Until their game answers, the server still sees the player on the pipe.
@@ -86,12 +100,13 @@ final class RideSystem extends EntityTickingSystem<EntityStore> {
                 PlayerPing.roundTripSeconds(chunk.getComponent(index, PlayerRef.getComponentType()))));
     }
 
-    /** Gives the player the speed of the slide, and that of a jump if they asked for one. */
+    /** Gives the player the speed of the slide, and that of a jump if they asked for one. A jump takes two ticks. */
     private static void launch(PipeSlide slide, int index, ArchetypeChunk<EntityStore> chunk,
             CommandBuffer<EntityStore> commandBuffer) {
-        Ride ride = slide.ride();
         Velocity velocity = chunk.getComponent(index, Velocity.getComponentType());
         Vector3d momentum = slide.slideMomentum();
+
+        Ride ride = slide.ride();
         if (ride.isJump() && !ride.isLaunched()) {
             ride.rememberLaunch();
             MovementManager movement = chunk.getComponent(index, MovementManager.getComponentType());
@@ -101,6 +116,7 @@ final class RideSystem extends EntityTickingSystem<EntityStore> {
             velocity.addInstruction(momentum, PipeSlideSystem.PUSH_CONFIG, ChangeVelocityType.Set);
             return;
         }
+
         velocity.addInstruction(momentum, PipeSlideSystem.EXIT_CONFIG, ChangeVelocityType.Set);
         end(index, chunk, commandBuffer);
     }

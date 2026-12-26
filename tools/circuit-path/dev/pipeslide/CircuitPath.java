@@ -48,15 +48,20 @@ public final class CircuitPath {
             if (block.has("filler")) {
                 continue;
             }
-            String name = block.get("name").getAsString();
-            String shape = name.contains("_Definitions_") ? name.substring(name.lastIndexOf('_') + 1)
-                    : PipeSides.STRAIGHT;
-            int quarterTurns = block.has("rotation") ? block.get("rotation").getAsInt() : 0;
             pipes.put(new Vector3i(block.get("x").getAsInt(), block.get("y").getAsInt(), block.get("z").getAsInt()),
-                    PipeSides.of(shape, RotationTuple.of(Rotation.VALUES[quarterTurns], Rotation.None), BAR_TOP,
-                            CORNER_CUT));
+                    sidesOf(block));
         }
         return pipes;
+    }
+
+    private static PipeSides sidesOf(JsonObject block) {
+        String name = block.get("name").getAsString();
+        String shape = name.contains("_Definitions_") ? name.substring(name.lastIndexOf('_') + 1)
+                : PipeSides.STRAIGHT;
+        int quarterTurns = block.has("rotation") ? block.get("rotation").getAsInt() : 0;
+        RotationTuple rotation = RotationTuple.of(Rotation.VALUES[quarterTurns], Rotation.None);
+
+        return PipeSides.of(shape, rotation, BAR_TOP, CORNER_CUT);
     }
 
     /** One point per line, as x y z, until the player is back where they started. */
@@ -67,19 +72,23 @@ public final class CircuitPath {
         Vector3d start = new Vector3d(0.5, BAR_TOP, 0.5);
         Vector3d position = new Vector3d(start);
         StringBuilder points = new StringBuilder();
+
         for (double along = 0; along < SHORTEST_LAP || position.distance(start) > STEP_BLOCKS * 1.2;
                 along += STEP_BLOCKS) {
             if (along > LONGEST_LAP) {
                 throw new IllegalStateException("The circuit does not come back to its start");
             }
+
             if (slide.isNearTheEnd()) {
                 slide.lookFurther(block -> pipes.getOrDefault(block, PipeSides.NONE));
             }
+
             PipeSpot spot = slide.follow(position);
             position.add(spot.toPipe());
             points.append(position.x).append(' ').append(position.y).append(' ').append(position.z).append('\n');
             position.fma(STEP_BLOCKS, spot.direction());
         }
+
         return points.toString();
     }
 }

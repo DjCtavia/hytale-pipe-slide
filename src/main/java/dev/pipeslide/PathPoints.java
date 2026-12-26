@@ -31,46 +31,62 @@ final class PathPoints {
     }
 
     /**
-     * The hitbox of a slope is a staircase, and the player's body meets each stair before the middle of
-     * their feet does. So the path goes up early and comes down late, which keeps it above the stairs.
+     * The points from the first side of the row to the last, with none in the middle of a straight line. The path stays
+     * above the stairs of the slopes. A closed ring ends exactly where it starts, even with bars of two heights.
+     *
+     * @param steps at least one, each joined to the next
      */
     static List<Vector3d> along(List<Step> steps) {
         List<Vector3d> points = new ArrayList<>();
         Step first = steps.getFirst();
         Step last = steps.getLast();
         points.add(edge(first, first.entrySide));
+
         for (int i = 0; i < steps.size(); i++) {
-            Step step = steps.get(i);
-            if (step.goesUp()) {
-                addClimb(points, step, i == 0 ? null : steps.get(i - 1));
-            } else if (step.goesDown()) {
-                add(points, besideEdge(step, step.entrySide, step.exitSide));
-                if (i < steps.size() - 1) {
-                    add(points, besideEdge(step, step.exitSide, step.exitSide));
-                }
-            } else {
-                boolean comesFromSlope = i > 0 && steps.get(i - 1).goesDown();
-                boolean leadsToSlope = i < steps.size() - 1 && steps.get(i + 1).goesUp();
-                // Without a cut, both are the middle of the block.
-                add(points, whereItTurns(step, step.entrySide, comesFromSlope));
-                add(points, whereItTurns(step, step.exitSide, leadsToSlope));
-            }
+            Step previous = i == 0 ? null : steps.get(i - 1);
+            Step next = i == steps.size() - 1 ? null : steps.get(i + 1);
+            addStep(points, previous, steps.get(i), next);
         }
-        // A closed ring ends exactly where it starts, even if its first and last bars have two heights.
+
         boolean isRing = joint(last.pipe, last.exitSide).equals(joint(first.pipe, first.entrySide));
         add(points, isRing ? new Vector3d(points.getFirst()) : edge(last, last.exitSide));
+
         return points;
     }
 
-    private static void addClimb(List<Vector3d> points, Step step, Step previous) {
+    /** @param previous null for the first step; {@code next} is null for the last one */
+    private static void addStep(List<Vector3d> points, Step previous, Step step, Step next) {
+        if (step.goesUp()) {
+            addClimb(points, previous, step);
+            return;
+        }
+        if (step.goesDown()) {
+            addDescent(points, step, next);
+            return;
+        }
+
+        boolean comesFromSlope = previous != null && previous.goesDown();
+        boolean leadsToSlope = next != null && next.goesUp();
+        add(points, whereItTurns(step, step.entrySide, comesFromSlope));
+        add(points, whereItTurns(step, step.exitSide, leadsToSlope));
+    }
+
+    private static void addClimb(List<Vector3d> points, Step previous, Step step) {
         if (previous != null && previous.goesDown()) {
-            // At the bottom of a valley the player touches both slopes, so their feet stay above it.
+            // The player touches both slopes at once: their feet never reach the bottom of the valley.
             points.removeLast();
             add(points, edge(step, step.entrySide).add(0, HALF_PLAYER_WIDTH, 0));
         } else if (previous != null) {
             add(points, besideEdge(step, step.entrySide, step.entrySide));
         }
         add(points, besideEdge(step, step.exitSide, step.entrySide));
+    }
+
+    private static void addDescent(List<Vector3d> points, Step step, Step next) {
+        add(points, besideEdge(step, step.entrySide, step.exitSide));
+        if (next != null) {
+            add(points, besideEdge(step, step.exitSide, step.exitSide));
+        }
     }
 
     /**
@@ -83,33 +99,38 @@ final class PathPoints {
 
     /** Where the top of the bar meets a side of its block. */
     private static Vector3d edge(Step step, Vector3ic side) {
-        // Whole numbers first: two bars as high as each other then give exactly the same height.
+        // Whole numbers first: rounding would separate two bars of the same height.
         return new Vector3d(step.pipe.x() + 0.5 + side.x() * 0.5, step.pipe.y() + side.y() + step.sides.barTop(),
                 step.pipe.z() + 0.5 + side.z() * 0.5);
     }
 
-    /** Half a player away from an edge on both axes, as their body is a square, towards the low side of the slope. */
+    /** Half a player away from an edge, towards the low side of the slope. */
     private static Vector3d besideEdge(Step step, Vector3ic side, Vector3ic lowSide) {
+        // On both axes, even on a diagonal, as the body of a player is a square.
         return edge(step, side).add(lowSide.x() * HALF_PLAYER_WIDTH, 0, lowSide.z() * HALF_PLAYER_WIDTH);
     }
 
-    /** Where the bar turns, on the way from a side to the middle of the block. */
+    /**
+     * Where the bar turns, on the way from a side to the middle of the block: the middle itself, without a cut.
+     */
     private static Vector3d whereItTurns(Step step, Vector3ic side, boolean isBesideSlope) {
-        // The way up or down a slope takes the last half player of this block: turning in it would lead back.
+        // The slope already takes the last half player of this block: turning there would lead back.
         double longestCut = isBesideSlope ? 0.5 - HALF_PLAYER_WIDTH : 0.5;
         double cut = Math.min(step.sides.cornerCut(), longestCut);
         return new Vector3d(step.pipe.x() + 0.5 + side.x() * cut, step.pipe.y() + step.sides.barTop(),
                 step.pipe.z() + 0.5 + side.z() * cut);
     }
 
-    // Points in the middle of a straight line are dropped, so a long pipe stays quick to search.
     private static void add(List<Vector3d> points, Vector3d point) {
-        // Two slopes in a row share a point. If their bars have two heights, the player goes over the higher one.
         Vector3d last = points.getLast();
-        if (Math.hypot(last.x - point.x, last.z - point.z) < SAME_POINT) {
+        boolean isShared = Math.hypot(last.x - point.x, last.z - point.z) < SAME_POINT;
+        if (isShared) {
+            // Two slopes in a row whose bars have two heights: the player goes over the higher one.
             last.y = Math.max(last.y, point.y);
             return;
         }
+
+        // Without it, a long straight pipe would be slow to search.
         if (points.size() >= 2 && isStraightOn(points.get(points.size() - 2), points.getLast(), point)) {
             points.removeLast();
         }

@@ -46,6 +46,7 @@ final class Carrier implements Component<EntityStore> {
             CommandBuffer<EntityStore> commandBuffer) {
         EntityStore entities = commandBuffer.getExternalData();
         Rotation3f rotation = new Rotation3f(0, yaw, 0);
+
         Holder<EntityStore> holder = EntityStore.REGISTRY.newHolder();
         holder.addComponent(TYPE, new Carrier(rider));
         holder.addComponent(TransformComponent.getComponentType(), new TransformComponent(position, rotation));
@@ -53,11 +54,12 @@ final class Carrier implements Component<EntityStore> {
         holder.addComponent(NetworkId.getComponentType(), new NetworkId(entities.takeNextNetworkId()));
         holder.addComponent(ModelComponent.getComponentType(), new ModelComponent(
                 Model.createUnitScaleModel(ModelAsset.getAssetMap().getAsset(INVISIBLE_MODEL))));
-        // Never saved with the world.
         holder.ensureComponent(EntityStore.REGISTRY.getNonSerializedComponentType());
+
         return commandBuffer.addEntity(holder, AddReason.SPAWN);
     }
 
+    /** Puts a carrier, which must still be in the world, at a position. It keeps its rotation. */
     static void move(Ref<EntityStore> carrier, Vector3dc position, Store<EntityStore> store) {
         store.getComponent(carrier, TransformComponent.getComponentType()).setPosition(position);
     }
@@ -69,6 +71,7 @@ final class Carrier implements Component<EntityStore> {
         return visible != null && visible.visibleTo.containsKey(player);
     }
 
+    /** What to add to a player so that they become the passenger of a carrier. */
     static MountedComponent seat(Ref<EntityStore> carrier) {
         return MountedComponent.forEntity(carrier, PASSENGER_SEAT, null, new Vector3f(),
                 MovementControllerType.Passenger);

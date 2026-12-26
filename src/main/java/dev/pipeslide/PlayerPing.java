@@ -23,6 +23,7 @@ public final class PlayerPing {
         return seconds(ping.getPingMetricSet().getAverage(PacketHandler.PingInfo.ONE_SECOND_INDEX));
     }
 
+    /** Whether pushes would arrive too late to keep a player on the pipe. */
     static boolean isTooSlowToPush(double roundTripSeconds) {
         return roundTripSeconds > SlideConfig.MAX_ROUND_TRIP_SECONDS;
     }

@@ -29,18 +29,22 @@ final class SlidePose {
             lookYaw = head.yaw();
             lookPitch = head.pitch();
         }
+
         double pipeYaw = Math.atan2(-pipeDirection.x(), -pipeDirection.z());
         if (!isStarted) {
             isStarted = true;
             bodyYaw = pipeYaw;
         }
+
         bodyYaw = HeadTurn.towards(bodyYaw, bodyYaw + HeadTurn.wrap(pipeYaw - bodyYaw), dtSeconds);
+
         double chestYaw = bodyYaw + CHEST_FROM_BODY;
         headOffset = HeadTurn.next(headOffset, lookYaw - chestYaw, dtSeconds);
         headPitch = HeadTurn.towards(headPitch, Math.clamp(lookPitch, -PITCH_REACH, PITCH_REACH), dtSeconds);
 
         shownYaw = (float) HeadTurn.wrap(chestYaw + headOffset);
         shownPitch = (float) headPitch;
+
         body.setYaw((float) HeadTurn.wrap(bodyYaw));
         head.setYaw(shownYaw);
         head.setPitch(shownPitch);
@@ -57,9 +61,10 @@ final class SlidePose {
 
     /** Gives the player's real look back, so that the next slide starts the way they look. */
     void restoreLook(Rotation3f head) {
-        if (isShown(head)) {
-            head.setYaw(lookYaw);
-            head.setPitch(lookPitch);
+        if (!isShown(head)) {
+            return;
         }
+        head.setYaw(lookYaw);
+        head.setPitch(lookPitch);
     }
 }

@@ -53,6 +53,7 @@ public record PipeSides(List<Vector3ic> open, double barTop, double cornerCut) {
         };
     }
 
+    /** Whether this is not a pipe. */
     public boolean isNone() {
         return open.isEmpty();
     }
@@ -71,7 +72,11 @@ public record PipeSides(List<Vector3ic> open, double barTop, double cornerCut) {
                 && Math.abs(alignment(open.get(1), lookDirection)) < reach;
     }
 
-    /** The open side other than this one. */
+    /**
+     * The open side other than this one.
+     *
+     * @throws IllegalArgumentException if the pipe is not open on this side
+     */
     public Vector3ic other(Vector3ic side) {
         if (!open.contains(side)) {
             throw new IllegalArgumentException("The pipe is not open on side " + side + ", only on " + open);
@@ -79,10 +84,11 @@ public record PipeSides(List<Vector3ic> open, double barTop, double cornerCut) {
         return open.get(0).equals(side) ? open.get(1) : open.get(0);
     }
 
+    /** How well a side matches the look: the higher, the closer. */
     private static double alignment(Vector3ic side, Vector3dc lookDirection) {
-        // Divided by the length, because the block at a corner is further away than the one at a side.
-        double length = Math.sqrt(side.x() * side.x() + side.z() * side.z());
-        return (side.x() * lookDirection.x() + side.z() * lookDirection.z()) / length;
+        // The block at a corner is further away than the one at a side, and would win by that alone.
+        double sideLength = Math.sqrt(side.x() * side.x() + side.z() * side.z());
+        return (side.x() * lookDirection.x() + side.z() * lookDirection.z()) / sideLength;
     }
 
     private static List<Vector3ic> rotated(Vector3ic oneSide, Vector3ic otherSide, RotationTuple rotation) {

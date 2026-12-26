@@ -9,11 +9,15 @@ final class WalkingKeys {
     private WalkingKeys() {
     }
 
-    // The game sets these settings again when a player joins, so leaving during a slide is safe.
+    /**
+     * Lasts until {@link #enable}, or until the player joins again: the game then sets its own settings, so leaving
+     * during a slide is safe.
+     */
     static void disable(PlayerRef player, MovementManager movement) {
         setWalkingSpeed(player, movement, 0);
     }
 
+    /** Gives back the walking speed of the game, whatever it was before. */
     static void enable(PlayerRef player, MovementManager movement) {
         setWalkingSpeed(player, movement, movement.getDefaultSettings().baseSpeed);
     }

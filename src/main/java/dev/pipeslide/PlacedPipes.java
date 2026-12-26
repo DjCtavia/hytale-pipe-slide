@@ -18,7 +18,10 @@ final class PlacedPipes {
     private PlacedPipes() {
     }
 
-    /** The pipe at the player's feet or in the block below, or null. */
+    /**
+     * The pipe at the player's feet, or in the block below for the high half of a slope and a player just above the
+     * bar, or null.
+     */
     static Vector3ic pipeUnder(Vector3dc feet, ChunkStore chunks) {
         int x = MathUtil.floor(feet.x());
         int y = MathUtil.floor(feet.y());
@@ -26,10 +29,11 @@ final class PlacedPipes {
         if (!sidesAt(x, y, z, chunks).isNone()) {
             return new Vector3i(x, y, z);
         }
-        // The high half of a slope, or a player just above the bar.
+
         return sidesAt(x, y - 1, z, chunks).isNone() ? null : new Vector3i(x, y - 1, z);
     }
 
+    /** The sides of the pipe there, or {@link PipeSides#NONE} without one or where the world is not loaded. */
     static PipeSides sidesAt(Vector3ic block, ChunkStore chunks) {
         return sidesAt(block.x(), block.y(), block.z(), chunks);
     }
@@ -59,12 +63,13 @@ final class PlacedPipes {
         if (blocks == null) {
             return false;
         }
+
         BlockType type = BlockType.getAssetMap().getAsset(blocks.get(blockX, blockY, blockZ));
-        if (type == null || type.getMaterial() != BlockMaterial.Solid
-                || type.getConnectedBlockRuleSet() instanceof PipeRuleSet) {
+        if (type == null || !isObstacle(type)) {
             return false;
         }
-        // A block bigger than one cell has the same shape in each: the filler tells which of its cells this one is.
+
+        // Every cell of a big block has the shape of the whole: the filler tells which cell this one is.
         int filler = blocks.getFiller(blockX, blockY, blockZ);
         return BlockBoundingBoxes.getAssetMap().getAsset(type.getHitboxTypeIndex())
                 .get(blocks.getRotationIndex(blockX, blockY, blockZ))
@@ -72,17 +77,24 @@ final class PlacedPipes {
                         y - blockY + FillerBlockUtil.unpackY(filler), z - blockZ + FillerBlockUtil.unpackZ(filler));
     }
 
+    private static boolean isObstacle(BlockType type) {
+        boolean isPipe = type.getConnectedBlockRuleSet() instanceof PipeRuleSet;
+        return type.getMaterial() == BlockMaterial.Solid && !isPipe;
+    }
+
     private static PipeSides sidesAt(int x, int y, int z, ChunkStore chunks) {
         BlockSection blocks = blocksAround(x, y, z, chunks);
-        // A block whose hitbox reaches into the next one, like the slope, fills it with copies of itself.
+        // The hitbox of a slope reaches into the block above, where the game puts a copy: it is not a second pipe.
         if (blocks == null || blocks.getFiller(x, y, z) != 0) {
             return PipeSides.NONE;
         }
+
         int typeIndex = blocks.get(x, y, z);
         BlockType type = BlockType.getAssetMap().getAsset(typeIndex);
         if (type == null || !(type.getConnectedBlockRuleSet() instanceof PipeRuleSet rules)) {
             return PipeSides.NONE;
         }
+
         return rules.sidesOf(typeIndex, blocks.getRotation(x, y, z));
     }
 

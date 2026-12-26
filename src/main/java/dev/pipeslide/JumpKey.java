@@ -16,6 +16,7 @@ final class JumpKey {
     private JumpKey() {
     }
 
+    /** Notes the jump of a player who is sliding. Does nothing for the others. */
     static void onPressed(PlayerInputActionEvent.Started event) {
         Ref<EntityStore> player = event.getPlayerRef();
         PipeSlide slide = player.getStore().getComponent(player, PipeSlide.TYPE);

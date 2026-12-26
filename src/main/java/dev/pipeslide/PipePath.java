@@ -18,12 +18,16 @@ public final class PipePath {
     private final double length;
     private final boolean isRing;
 
+    /**
+     * @param points copied: changing the list or its vectors later has no effect. A last one equal to the first makes
+     *               a ring
+     * @throws IllegalArgumentException with fewer than two points, or the same one twice in a row
+     */
     public PipePath(List<Vector3d> points) {
         if (points.size() < MINIMUM_POINTS) {
             throw new IllegalArgumentException(
                     "A pipe path needs at least " + MINIMUM_POINTS + " points, got " + points.size());
         }
-        // JOML vectors are mutable: the list and each point are copied.
         this.points = points.stream().map(Vector3d::new).toList();
         rejectRepeatedPoints(this.points);
         this.startsAlong = startsAlongOf(this.points);
@@ -40,7 +44,8 @@ public final class PipePath {
 
     /**
      * The nearest spot close to where the player is expected, so that another part of the path passing
-     * right beside them is not mistaken for theirs.
+     * right beside them is not mistaken for theirs. A player who is not there is looked for on the whole path: after
+     * a lag spike, many positions can arrive at once.
      *
      * @param expectedAlong how far along the path the player should be, in blocks; on a ring it may be past
      *                      the end, which is the start of the next lap
@@ -48,6 +53,7 @@ public final class PipePath {
     public PipeSpot nearestAround(Vector3dc position, double expectedAlong) {
         double from = expectedAlong - SlideConfig.SEARCH_REACH;
         double to = expectedAlong + SlideConfig.SEARCH_REACH;
+
         Nearest nearest = new Nearest();
         if (isRing) {
             search(position, from + length, to + length, nearest);
@@ -56,7 +62,7 @@ public final class PipePath {
         if (isRing) {
             search(position, from - length, to - length, nearest);
         }
-        // Not there: after a lag spike, many positions can arrive at once.
+
         boolean isLost = nearest.distanceSquared > SlideConfig.CATCH_DISTANCE * SlideConfig.CATCH_DISTANCE;
         return isLost ? nearest(position) : spotAt(nearest, position);
     }
@@ -66,6 +72,19 @@ public final class PipePath {
         private int section;
         private double fraction;
         private double distanceSquared = Double.MAX_VALUE;
+
+        private void keepIfNearer(int newSection, double newFraction, double newDistanceSquared) {
+            // Outside a corner two sections are equally near, give or take the rounding. The later one must win: the
+            // earlier one would keep pushing the player straight on.
+            boolean isNearer = newDistanceSquared <= distanceSquared + SAME_DISTANCE_SQUARED;
+            if (!isNearer) {
+                return;
+            }
+
+            section = newSection;
+            fraction = newFraction;
+            distanceSquared = newDistanceSquared;
+        }
     }
 
     /** Looks for a nearer spot between two distances along the path. */
@@ -73,30 +92,24 @@ public final class PipePath {
         for (int section = sectionAt(from); section < points.size() - 1 && startsAlong[section] <= to; section++) {
             Vector3d start = points.get(section);
             Vector3d end = points.get(section + 1);
+
             double sectionLength = startsAlong[section + 1] - startsAlong[section];
             double lowest = Math.clamp((from - startsAlong[section]) / sectionLength, 0.0, 1.0);
             double highest = Math.clamp((to - startsAlong[section]) / sectionLength, 0.0, 1.0);
             double fraction = Math.clamp(fractionAlong(start, end, position), lowest, highest);
+
             double x = start.x + (end.x - start.x) * fraction;
             double y = start.y + (end.y - start.y) * fraction;
             double z = start.z + (end.z - start.z) * fraction;
-            double distanceSquared = position.distanceSquared(x, y, z);
-
-            // Outside a corner both sections are equally near, give or take the rounding. Taking the later one
-            // turns the player; taking the earlier one would keep pushing them straight on.
-            if (distanceSquared <= nearest.distanceSquared + SAME_DISTANCE_SQUARED) {
-                nearest.section = section;
-                nearest.fraction = fraction;
-                nearest.distanceSquared = distanceSquared;
-            }
+            nearest.keepIfNearer(section, fraction, position.distanceSquared(x, y, z));
         }
     }
 
     /** The section at a distance along the path; the first one before the path starts. */
     private int sectionAt(double distanceAlong) {
         int found = Arrays.binarySearch(startsAlong, distanceAlong);
-        // Between two starts, binarySearch gives -(index of the next start) - 1.
-        return Math.max(0, found >= 0 ? found - 1 : -found - 2);
+        int nextStart = found >= 0 ? found : -(found + 1);
+        return Math.max(0, nextStart - 1);
     }
 
     private PipeSpot spotAt(Nearest nearest, Vector3dc position) {
@@ -104,6 +117,7 @@ public final class PipePath {
         Vector3d end = points.get(nearest.section + 1);
         Vector3d toPipe = start.lerp(end, nearest.fraction, new Vector3d()).sub(position);
         Vector3d direction = end.sub(start, new Vector3d()).normalize();
+
         double sectionLength = startsAlong[nearest.section + 1] - startsAlong[nearest.section];
         double distanceAlong = startsAlong[nearest.section] + sectionLength * nearest.fraction;
         boolean isPastEnd = !isRing && nearest.section == points.size() - 2 && nearest.fraction >= 1;
@@ -111,6 +125,7 @@ public final class PipePath {
         return new PipeSpot(direction, toPipe, toPipe.length(), distanceAlong, isPastEnd);
     }
 
+    /** The way the path sets off, of length 1. A new vector each time. */
     public Vector3d startDirection() {
         return points.get(1).sub(points.get(0), new Vector3d()).normalize();
     }

@@ -34,8 +34,10 @@ final class Slider {
         this.entity = entity;
     }
 
+    /** A double of the player, added to their world. That part of the world must be awake: see PhotoWorld.isAwake. */
     static Slider like(Ref<EntityStore> player, Circuit circuit, double along) {
         Store<EntityStore> store = player.getStore();
+
         Holder<EntityStore> holder = EntityStore.REGISTRY.newHolder();
         holder.addComponent(TransformComponent.getComponentType(),
                 new TransformComponent(circuit.feet(along), body(circuit, along)));
@@ -45,17 +47,20 @@ final class Slider {
         copy(ModelComponent.getComponentType(), player, holder);
         copy(PlayerSkinComponent.getComponentType(), player, holder);
         copy(InventoryComponent.Armor.getComponentType(), player, holder);
+
         return new Slider(store.addEntity(holder, AddReason.SPAWN));
     }
 
     private static <T extends Component<EntityStore>> void copy(ComponentType<EntityStore, T> type,
             Ref<EntityStore> from, Holder<EntityStore> to) {
         T component = from.getStore().getComponent(from, type);
-        if (component != null) {
-            @SuppressWarnings("unchecked")
-            T copy = (T) component.clone();
-            to.addComponent(type, copy);
+        if (component == null) {
+            return;
         }
+
+        @SuppressWarnings("unchecked")
+        T copy = (T) component.clone();
+        to.addComponent(type, copy);
     }
 
     void moveTo(Circuit circuit, double along) {

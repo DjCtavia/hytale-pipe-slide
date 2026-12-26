@@ -16,10 +16,12 @@ public final class SlideCooldown implements Component<EntityStore> {
         this.secondsLeft = secondsLeft;
     }
 
+    /** Lasts a round trip more than the jump: until then, the server still sees the player on the pipe. */
     public static SlideCooldown afterJump(double roundTripSeconds) {
         return new SlideCooldown(roundTripSeconds + SlideConfig.JUMP_COOLDOWN_SECONDS);
     }
 
+    /** Lets time pass, and returns whether the cooldown is over. To call once per tick. */
     public boolean isOverAfter(double dtSeconds) {
         secondsLeft -= dtSeconds;
         return secondsLeft <= 0;

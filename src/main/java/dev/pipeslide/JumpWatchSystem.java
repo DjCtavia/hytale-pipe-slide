@@ -49,6 +49,7 @@ public final class JumpWatchSystem extends EntityTickingSystem<EntityStore> {
         }
     }
 
+    /** Whether the player jumps in any of these updates, and not only in the last one. */
     static boolean hasJump(List<InputUpdate> updates) {
         for (int i = 0; i < updates.size(); i++) {
             if (updates.get(i) instanceof SetMovementStates states && states.movementStates().jumping) {
