@@ -1,0 +1,33 @@
+{
+  "TranslationProperties": {
+    "Name": "server.items.PipeSlide_Pipe.name",
+    "Description": "server.items.PipeSlide_Pipe.description"
+  },
+  "Icon": "Icons/ItemsGenerated/PipeSlide_Pipe.png",
+  "Variant": true,
+  "Recipe": {
+    "TimeSeconds": 0.5,
+    "Input": [
+      {
+        "ItemId": "PipeSlide_Pipe_Smooth",
+        "Quantity": 1
+      }
+    ],
+    "Output": [
+      {
+        "ItemId": "PipeSlide_Pipe",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Workbench",
+        "Type": "Crafting",
+        "Categories": [
+          "Workbench_Tinkering"
+        ],
+        "RequiredTierLevel": 2
+      }
+    ]
+  }
+}
