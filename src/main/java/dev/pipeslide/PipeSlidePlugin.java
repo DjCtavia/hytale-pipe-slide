@@ -2,6 +2,7 @@ package dev.pipeslide;
 
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.asset.type.gameplay.GameplayConfig;
+import com.hypixel.hytale.server.core.event.events.player.PlayerInputActionEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import com.hypixel.hytale.server.core.universe.world.connectedblocks.ConnectedBlockRuleSet;
@@ -29,6 +30,7 @@ public class PipeSlidePlugin extends JavaPlugin {
         });
         SlideCooldown.TYPE = getEntityStoreRegistry().registerComponent(SlideCooldown.class,
                 () -> SlideCooldown.afterJump(0));
+        getEventRegistry().register(PlayerInputActionEvent.Started.class, JumpKey.ACTION, JumpKey::onPressed);
         getEntityStoreRegistry().registerSystem(new PipeSlideStartSystem());
         getEntityStoreRegistry().registerSystem(new JumpWatchSystem());
         getEntityStoreRegistry().registerSystem(new PipeSlideSystem());

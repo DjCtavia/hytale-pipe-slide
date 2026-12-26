@@ -51,6 +51,8 @@ To craft them, use the **Tinkering** tab of a **level 2** Workbench, where the r
 | Jump | Leaves the pipe |
 | Walking keys | Do nothing until the slide ends |
 
+If you changed the jump key of the game, set **Jump off a pipe** to the same key in the controls. Otherwise, at high speed, you may have to press it for longer.
+
 To try a ready-made track, open `/prefab list` and pick `PipeSlide/TestTrack`.
 
 ## Make your own pipe
@@ -119,6 +121,7 @@ A push takes time to reach the player, so it is aimed at where they *will* be, n
 |---|---|
 | Finding the path | [`ConnectedPipes`](src/main/java/dev/pipeslide/ConnectedPipes.java), [`PathPoints`](src/main/java/dev/pipeslide/PathPoints.java) |
 | Starting a slide | [`PipeSlideStartSystem`](src/main/java/dev/pipeslide/PipeSlideStartSystem.java) |
+| Jumping off | [`JumpKey`](src/main/java/dev/pipeslide/JumpKey.java), [`JumpWatchSystem`](src/main/java/dev/pipeslide/JumpWatchSystem.java) |
 | Pushing the player | [`PipeSlideSystem`](src/main/java/dev/pipeslide/PipeSlideSystem.java), [`RecentPushes`](src/main/java/dev/pipeslide/RecentPushes.java) |
 | Turning the body and head | [`SlidePose`](src/main/java/dev/pipeslide/SlidePose.java), [`HeadTurn`](src/main/java/dev/pipeslide/HeadTurn.java) |
 | Testing with lag | [Fake lag guide](docs/fake-lag.md) |

@@ -2,3 +2,5 @@ items.PipeSlide_Pipe.name = Slide Pipe
 items.PipeSlide_Pipe.description = A block players can slide on!
 items.PipeSlide_Pipe_Smooth.name = Smooth Slide Pipe
 items.PipeSlide_Pipe_Smooth.description = A slide pipe whose corners are cut at 45 degrees. It connects to the Slide Pipe.
+inputActions.PipeSlide_Jump.name = Jump off a pipe
+inputActions.PipeSlide_Jump.description = Use the same key as for jumping.
