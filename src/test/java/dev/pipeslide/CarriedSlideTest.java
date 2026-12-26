@@ -77,10 +77,21 @@ class CarriedSlideTest {
     @Test
     void aSlideStoppedByABlockGivesNoSpeedBack() {
         PipeSlide slide = slide(corner, 18);
+        assertFalse(slide.isStopped());
 
         slide.stop();
 
+        assertTrue(slide.isStopped());
         assertEquals(0, slide.slideMomentum().length());
+    }
+
+    @Test
+    void aPlayerGoingWideIsPlacedBackOnThePipe() {
+        PipeSlide slide = slide(corner, 18);
+        Vector3d wide = new Vector3d(4, 0.5, 1);
+
+        assertEquals(0, slide.onPipe(wide, slide.follow(wide)).distance(4, 0, 0), TOLERANCE);
+        assertEquals(new Vector3d(4, 0.5, 1), wide);
     }
 
     @Test

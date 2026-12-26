@@ -59,7 +59,8 @@ public final class PipeSlideStartSystem extends EntityTickingSystem<EntityStore>
         // This pipe alone first: the others are only followed when a slide does start.
         PipeSpot startSpot = PipeTrack
                 .from(pipe, side, block -> block.equals(pipe) ? sides : PipeSides.NONE).path().nearest(position);
-        if (!startSpot.canStartSlide()) {
+        if (!startSpot.canStartSlide()
+                || PlacedPipes.isWayBlocked(position, startSpot.direction(), chunks)) {
             return;
         }
         PipeTrack track = PipeTrack.from(pipe, side, block -> PlacedPipes.sidesAt(block, chunks));

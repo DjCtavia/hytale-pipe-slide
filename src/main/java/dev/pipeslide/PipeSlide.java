@@ -27,6 +27,7 @@ public final class PipeSlide implements Component<EntityStore> {
     private final RecentPushes recentPushes;
     // Reused every tick, so that predicting never touches the player's real position.
     private final Vector3d predictedPosition = new Vector3d();
+    private final Vector3d positionOnPipe = new Vector3d();
 
     private final Vector3d pipeDirection;
     private final SlidePose pose = new SlidePose();
@@ -90,6 +91,10 @@ public final class PipeSlide implements Component<EntityStore> {
         speedBlocksPerSecond = 0;
     }
 
+    boolean isStopped() {
+        return speedBlocksPerSecond == 0;
+    }
+
     /** Whether the known pipes end soon. A closed ring never ends. */
     boolean isNearTheEnd() {
         return !track.path().isRing() && blocksLeft() < SlideConfig.LOOK_FURTHER_DISTANCE;
@@ -123,6 +128,11 @@ public final class PipeSlide implements Component<EntityStore> {
     public PipeSpot aim(Vector3dc realPosition) {
         double blocksToCome = speedBlocksPerSecond * recentPushes.durationSeconds();
         return track.path().nearestAround(predictPosition(realPosition), distanceAlong + blocksToCome);
+    }
+
+    /** The player's position, moved onto the pipe. The same vector each time. */
+    Vector3dc onPipe(Vector3dc realPosition, PipeSpot spot) {
+        return positionOnPipe.set(realPosition).add(spot.toPipe());
     }
 
     /** On the pipe, where the last {@link #aim} found that the player should be. */

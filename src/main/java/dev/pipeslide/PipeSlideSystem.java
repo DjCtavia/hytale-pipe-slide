@@ -53,8 +53,8 @@ public final class PipeSlideSystem extends EntityTickingSystem<EntityStore> {
             return;
         }
         TransformComponent transform = chunk.getComponent(index, TransformComponent.getComponentType());
+        ChunkStore chunks = store.getExternalData().getWorld().getChunkStore();
         if (slide.isNearTheEnd()) {
-            ChunkStore chunks = store.getExternalData().getWorld().getChunkStore();
             slide.lookFurther(block -> PlacedPipes.sidesAt(block, chunks));
         }
         PipeSpot spot = slide.follow(transform.getPosition());
@@ -62,7 +62,11 @@ public final class PipeSlideSystem extends EntityTickingSystem<EntityStore> {
         boolean isJumping = slide.takeJump() || chunk.getComponent(index, MovementStatesComponent.getComponentType())
                 .getMovementStates().jumping;
         double roundTripSeconds = PlayerPing.roundTripSeconds(player);
-        if (isJumping || spot.endsSlide() || isTakenElsewhere(chunk.getArchetype())) {
+        // Pushing on against a block would store the speed, and throw the player as soon as they jump over it.
+        if (PlacedPipes.isWayBlocked(slide.onPipe(transform.getPosition(), spot), spot.direction(), chunks)) {
+            slide.stop();
+        }
+        if (isJumping || slide.isStopped() || spot.endsSlide() || isTakenElsewhere(chunk.getArchetype())) {
             end(isJumping, spot, roundTripSeconds, index, chunk, commandBuffer);
             return;
         }
@@ -143,14 +147,15 @@ public final class PipeSlideSystem extends EntityTickingSystem<EntityStore> {
                         null, ChangeVelocityType.Set);
             }
         }
-        velocity.addInstruction(slide.exitVelocity(velocity.getClientVelocity(), isJumping),
-                EXIT_CONFIG, ChangeVelocityType.Set);
+        Vector3d momentum = slide.isStopped()
+                ? slide.slideMomentum() : slide.exitVelocity(velocity.getClientVelocity(), isJumping);
+        velocity.addInstruction(momentum, EXIT_CONFIG, ChangeVelocityType.Set);
         WalkingKeys.enable(player, movement);
         commandBuffer.removeComponent(entity, PipeSlide.TYPE);
         SlideAnimation.stop(entity, commandBuffer);
         PipeSlidePlugin.DEBUG_LOG.atFine().log("Slide of %s ended %s, %.1f blocks along the pipe, "
                 + "%.1f blocks from it, round trip %.3f s",
-                player.getUsername(), isJumping ? "by a jump" : "without a jump",
+                player.getUsername(), slide.isStopped() ? "against a block" : isJumping ? "by a jump" : "without a jump",
                 spot.distanceAlong(), spot.distance(), roundTripSeconds);
     }
 
