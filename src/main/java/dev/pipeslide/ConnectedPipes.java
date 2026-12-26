@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import org.joml.Vector3dc;
 import org.joml.Vector3i;
 import org.joml.Vector3ic;
 
@@ -13,6 +14,20 @@ import org.joml.Vector3ic;
 final class ConnectedPipes {
 
     private ConnectedPipes() {
+    }
+
+    /**
+     * The open side a player heads for as they touch a pipe: the one they look at. When they look across the pipe,
+     * they look at neither, so a side that leads to another pipe comes before one that leads nowhere.
+     */
+    static Vector3ic startSide(Vector3ic pipe, Vector3dc look, Function<Vector3ic, PipeSides> sidesAt) {
+        PipeSides sides = sidesAt.apply(pipe);
+        Vector3ic lookedAt = sides.towards(look);
+        Vector3ic other = sides.other(lookedAt);
+        boolean isOtherBetter = sides.isLookedAcross(look)
+                && stepAfter(new Step(pipe, other, lookedAt, sides), sidesAt) == null
+                && stepAfter(new Step(pipe, lookedAt, other, sides), sidesAt) != null;
+        return isOtherBetter ? other : lookedAt;
     }
 
     /**

@@ -2,9 +2,12 @@ package dev.pipeslide;
 
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.math.util.MathUtil;
+import com.hypixel.hytale.protocol.BlockMaterial;
+import com.hypixel.hytale.server.core.asset.type.blockhitbox.BlockBoundingBoxes;
 import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
+import com.hypixel.hytale.server.core.util.FillerBlockUtil;
 import org.joml.Vector3dc;
 import org.joml.Vector3i;
 import org.joml.Vector3ic;
@@ -31,12 +34,46 @@ final class PlacedPipes {
         return sidesAt(block.x(), block.y(), block.z(), chunks);
     }
 
-    private static PipeSides sidesAt(int x, int y, int z, ChunkStore chunks) {
-        Ref<ChunkStore> section = chunks.getChunkSectionReferenceAtBlock(x, y, z);
-        if (section == null || !section.isValid()) {
-            return PipeSides.NONE;
+    /**
+     * Whether a block stands across the pipe, just ahead of a player.
+     *
+     * @param feet on the bar, where the player is along the pipe
+     */
+    static boolean isWayBlocked(Vector3dc feet, Vector3dc direction, ChunkStore chunks) {
+        double x = feet.x() + direction.x() * SlideConfig.BODY_REACH;
+        double z = feet.z() + direction.z() * SlideConfig.BODY_REACH;
+        for (double height : SlideConfig.BODY_HEIGHTS) {
+            if (isInsideABlock(x, feet.y() + height, z, chunks)) {
+                return true;
+            }
         }
-        BlockSection blocks = chunks.getStore().getComponent(section, BlockSection.getComponentType());
+        return false;
+    }
+
+    /** Whether a block that is not a pipe stops a player at this point. */
+    private static boolean isInsideABlock(double x, double y, double z, ChunkStore chunks) {
+        int blockX = MathUtil.floor(x);
+        int blockY = MathUtil.floor(y);
+        int blockZ = MathUtil.floor(z);
+        BlockSection blocks = blocksAround(blockX, blockY, blockZ, chunks);
+        if (blocks == null) {
+            return false;
+        }
+        BlockType type = BlockType.getAssetMap().getAsset(blocks.get(blockX, blockY, blockZ));
+        if (type == null || type.getMaterial() != BlockMaterial.Solid
+                || type.getConnectedBlockRuleSet() instanceof PipeRuleSet) {
+            return false;
+        }
+        // A block bigger than one cell has the same shape in each: the filler tells which of its cells this one is.
+        int filler = blocks.getFiller(blockX, blockY, blockZ);
+        return BlockBoundingBoxes.getAssetMap().getAsset(type.getHitboxTypeIndex())
+                .get(blocks.getRotationIndex(blockX, blockY, blockZ))
+                .containsPosition(x - blockX + FillerBlockUtil.unpackX(filler),
+                        y - blockY + FillerBlockUtil.unpackY(filler), z - blockZ + FillerBlockUtil.unpackZ(filler));
+    }
+
+    private static PipeSides sidesAt(int x, int y, int z, ChunkStore chunks) {
+        BlockSection blocks = blocksAround(x, y, z, chunks);
         // A block whose hitbox reaches into the next one, like the slope, fills it with copies of itself.
         if (blocks == null || blocks.getFiller(x, y, z) != 0) {
             return PipeSides.NONE;
@@ -47,5 +84,14 @@ final class PlacedPipes {
             return PipeSides.NONE;
         }
         return rules.sidesOf(typeIndex, blocks.getRotation(x, y, z));
+    }
+
+    /** The blocks of the part of the world this one is in, or null when it is not loaded. */
+    private static BlockSection blocksAround(int x, int y, int z, ChunkStore chunks) {
+        Ref<ChunkStore> section = chunks.getChunkSectionReferenceAtBlock(x, y, z);
+        if (section == null || !section.isValid()) {
+            return null;
+        }
+        return chunks.getStore().getComponent(section, BlockSection.getComponentType());
     }
 }

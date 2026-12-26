@@ -53,7 +53,7 @@ SlideSpeed
 
 You can leave out the ones you do not change.
 
-The mod warns in the log about a value that is not allowed, and uses the nearest one that is. A start faster than `MaxSpeed` is lowered to it. The limit is there because players fall off in sharp corners when they go faster, above all with a slow connection.
+The mod warns in the log about a value that is not allowed, and uses the nearest one that is. A start faster than `MaxSpeed` is lowered to it. The limit is there because faster players leave the pipe in sharp corners, above all with a slow connection. The mod catches them, but they see themselves jump back to it.
 
 ## 3. Try it
 

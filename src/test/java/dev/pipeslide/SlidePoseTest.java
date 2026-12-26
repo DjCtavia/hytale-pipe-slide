@@ -67,6 +67,15 @@ class SlidePoseTest {
         assertDegrees(80, head.pitch());
     }
 
+    @Test
+    void theRealLookIsStillKnownWhileTheHeadIsTurned() {
+        assertDegrees(0, pose.lookYaw(head));
+        look(170, 0);
+        slide(new Vector3d(0, 0, -1), 30);
+
+        assertDegrees(170, pose.lookYaw(head));
+    }
+
     private void look(double yawDegrees, double pitchDegrees) {
         head.setYaw((float) Math.toRadians(yawDegrees));
         head.setPitch((float) Math.toRadians(pitchDegrees));

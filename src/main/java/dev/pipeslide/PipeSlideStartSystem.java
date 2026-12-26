@@ -1,5 +1,6 @@
 package dev.pipeslide;
 
+import com.hypixel.hytale.builtin.mounts.MountedComponent;
 import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
@@ -24,7 +25,8 @@ public final class PipeSlideStartSystem extends EntityTickingSystem<EntityStore>
     private final Query<EntityStore> query = Query.and(PlayerRef.getComponentType(),
             TransformComponent.getComponentType(), HeadRotation.getComponentType(),
             Velocity.getComponentType(), MovementStatesComponent.getComponentType(),
-            MovementManager.getComponentType(), Query.not(PipeSlide.TYPE), Query.not(SlideCooldown.TYPE));
+            MovementManager.getComponentType(), Query.not(PipeSlide.TYPE), Query.not(SlideCooldown.TYPE),
+            Query.not(MountedComponent.getComponentType()));
 
     @Nonnull
     @Override
@@ -49,14 +51,11 @@ public final class PipeSlideStartSystem extends EntityTickingSystem<EntityStore>
             return;
         }
         PlayerRef player = chunk.getComponent(index, PlayerRef.getComponentType());
-        double roundTripSeconds = PlayerPing.roundTripSeconds(player);
-        if (PlayerPing.isTooSlowToSlide(roundTripSeconds)) {
-            return;
-        }
         // The direction is chosen here once: the slide keeps this path whatever the player looks at next.
         HeadRotation head = chunk.getComponent(index, HeadRotation.getComponentType());
         PipeSides sides = PlacedPipes.sidesAt(pipe, chunks);
-        Vector3ic side = sides.towards(head.getDirection());
+        Vector3ic side = ConnectedPipes.startSide(pipe, head.getDirection(),
+                block -> PlacedPipes.sidesAt(block, chunks));
         // This pipe alone first: the others are only followed when a slide does start.
         PipeSpot startSpot = PipeTrack
                 .from(pipe, side, block -> block.equals(pipe) ? sides : PipeSides.NONE).path().nearest(position);
@@ -72,6 +71,6 @@ public final class PipeSlideStartSystem extends EntityTickingSystem<EntityStore>
         WalkingKeys.disable(player, chunk.getComponent(index, MovementManager.getComponentType()));
         PipeSlidePlugin.DEBUG_LOG.atFine().log("Slide of %s started on a pipe of %.1f blocks "
                 + "at %.0f blocks per second, round trip %.3f s",
-                player.getUsername(), track.path().length(), speed, roundTripSeconds);
+                player.getUsername(), track.path().length(), speed, PlayerPing.roundTripSeconds(player));
     }
 }

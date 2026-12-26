@@ -22,9 +22,9 @@ class PlayerPingTest {
     }
 
     @Test
-    void aSlideNeedsARoundTripOfHalfASecondAtMost() {
-        assertFalse(PlayerPing.isTooSlowToSlide(0.3));
-        assertFalse(PlayerPing.isTooSlowToSlide(0.5));
-        assertTrue(PlayerPing.isTooSlowToSlide(0.51));
+    void aPlayerIsPushedUpToARoundTripOfHalfASecond() {
+        assertFalse(PlayerPing.isTooSlowToPush(0.3));
+        assertFalse(PlayerPing.isTooSlowToPush(0.5));
+        assertTrue(PlayerPing.isTooSlowToPush(0.51));
     }
 }

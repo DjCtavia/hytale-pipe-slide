@@ -42,7 +42,7 @@ Works with Hytale **0.8**.
 
 ## Good to know
 
-- With a very slow connection (a ping above 500 ms), you cannot slide.
+- If your connection is bad, you may see yourself jump back to the pipe, but you stay on it.
 - In third person, your own body turns with the camera. Other players see you stay in line with the pipe.
 
 ## Bugs and ideas

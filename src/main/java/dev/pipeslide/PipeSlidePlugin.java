@@ -28,12 +28,18 @@ public class PipeSlidePlugin extends JavaPlugin {
         PipeSlide.TYPE = getEntityStoreRegistry().registerComponent(PipeSlide.class, () -> {
             throw new UnsupportedOperationException("A PipeSlide can only be created with a path");
         });
+        Carrier.TYPE = getEntityStoreRegistry().registerComponent(Carrier.class, () -> {
+            throw new UnsupportedOperationException("A Carrier can only be created with a rider");
+        });
         SlideCooldown.TYPE = getEntityStoreRegistry().registerComponent(SlideCooldown.class,
                 () -> SlideCooldown.afterJump(0));
         getEventRegistry().register(PlayerInputActionEvent.Started.class, JumpKey.ACTION, JumpKey::onPressed);
         getEntityStoreRegistry().registerSystem(new PipeSlideStartSystem());
         getEntityStoreRegistry().registerSystem(new JumpWatchSystem());
         getEntityStoreRegistry().registerSystem(new PipeSlideSystem());
+        getEntityStoreRegistry().registerSystem(new RideSystem());
+        getEntityStoreRegistry().registerSystem(new CarrierCleanupSystem());
+        getEntityStoreRegistry().registerSystem(new ArrivalSystem());
         getEntityStoreRegistry().registerSystem(new SlideCooldownSystem());
         getEntityStoreRegistry().registerSystem(new SlidePoseSystem());
         getEntityStoreRegistry().registerSystem(new SlidePoseEndSystem());

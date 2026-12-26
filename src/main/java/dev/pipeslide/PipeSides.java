@@ -27,6 +27,8 @@ public record PipeSides(List<Vector3ic> open, double barTop, double cornerCut) {
     static final String HALF_TURN_LEFT = "HalfTurnLeft";
     static final String HALF_TURN_RIGHT = "HalfTurnRight";
 
+    private static final double COS_45 = Math.sqrt(0.5);
+
     // Hytale's axes: north is -Z, east is +X, south is +Z.
     private static final Vector3ic NORTH = new Vector3i(0, 0, -1);
     private static final Vector3ic EAST = new Vector3i(1, 0, 0);
@@ -60,6 +62,13 @@ public record PipeSides(List<Vector3ic> open, double barTop, double cornerCut) {
         Vector3ic first = open.get(0);
         Vector3ic second = open.get(1);
         return alignment(first, lookDirection) >= alignment(second, lookDirection) ? first : second;
+    }
+
+    /** Whether the player looks at neither side: both are further than 45 degrees from where they look. */
+    boolean isLookedAcross(Vector3dc lookDirection) {
+        double reach = Math.hypot(lookDirection.x(), lookDirection.z()) * COS_45;
+        return Math.abs(alignment(open.get(0), lookDirection)) < reach
+                && Math.abs(alignment(open.get(1), lookDirection)) < reach;
     }
 
     /** The open side other than this one. */

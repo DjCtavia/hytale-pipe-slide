@@ -30,6 +30,7 @@ public final class PipeSlide implements Component<EntityStore> {
 
     private final Vector3d pipeDirection;
     private final SlidePose pose = new SlidePose();
+    private Ride ride;
 
     /** @param settings those of the world as the slide starts: it keeps them to its end */
     PipeSlide(PipeTrack track, double speedBlocksPerSecond, SlideSettings settings) {
@@ -54,6 +55,20 @@ public final class PipeSlide implements Component<EntityStore> {
         return pipeDirection;
     }
 
+    /** How the player is carried, or null as long as the pushes are enough. */
+    Ride ride() {
+        return ride;
+    }
+
+    void setRide(Ride newRide) {
+        ride = newRide;
+    }
+
+    /** Whether the player sits on a carrier, so that nothing must push them any more. */
+    boolean isCarried() {
+        return ride != null && ride.isSeated();
+    }
+
     SlidePose pose() {
         return pose;
     }
@@ -68,6 +83,11 @@ public final class PipeSlide implements Component<EntityStore> {
 
     void speedUp(double dtSeconds) {
         speedBlocksPerSecond = SlideSpeed.nextSpeed(speedBlocksPerSecond, dtSeconds, settings);
+    }
+
+    /** Against a block: the player has no momentum left to give back. */
+    void stop() {
+        speedBlocksPerSecond = 0;
     }
 
     /** Whether the known pipes end soon. A closed ring never ends. */
@@ -103,6 +123,27 @@ public final class PipeSlide implements Component<EntityStore> {
     public PipeSpot aim(Vector3dc realPosition) {
         double blocksToCome = speedBlocksPerSecond * recentPushes.durationSeconds();
         return track.path().nearestAround(predictPosition(realPosition), distanceAlong + blocksToCome);
+    }
+
+    /** On the pipe, where the last {@link #aim} found that the player should be. */
+    Vector3d aimedPosition(PipeSpot aimSpot) {
+        return new Vector3d(predictedPosition).add(aimSpot.toPipe());
+    }
+
+    /** From now on the slide is where its carrier is, and no longer where the player was last seen. */
+    void continueFrom(PipeSpot spot) {
+        distanceAlong = spot.distanceAlong();
+        pipeDirection.set(spot.direction());
+    }
+
+    /** Moves a position on the pipe one step further, and returns the spot it reaches. */
+    PipeSpot moveAlong(Vector3d position, double dtSeconds) {
+        double stepBlocks = speedBlocksPerSecond * dtSeconds;
+        distanceAlong += stepBlocks;
+        PipeSpot spot = follow(position.fma(stepBlocks, pipeDirection));
+        position.add(spot.toPipe());
+        pipeDirection.set(spot.direction());
+        return spot;
     }
 
     public Vector3d pushVelocity() {
@@ -150,6 +191,13 @@ public final class PipeSlide implements Component<EntityStore> {
         return pushVelocity;
     }
 
+    /** The speed of the slide itself, for a player who has none of their own or must lose it. Reuses the push. */
+    Vector3d slideMomentum() {
+        pushVelocity.set(pipeDirection).mul(speedBlocksPerSecond);
+        pushVelocity.y = 0;
+        return pushVelocity;
+    }
+
     /** Where the player will be once they have felt the recent pushes. */
     private Vector3d predictPosition(Vector3dc realPosition) {
         return recentPushes.addMovementTo(predictedPosition.set(realPosition));
@@ -160,6 +208,7 @@ public final class PipeSlide implements Component<EntityStore> {
         // A track never changes once built, so both copies can share it.
         PipeSlide copy = new PipeSlide(track, speedBlocksPerSecond, settings, recentPushes.copy());
         copy.distanceAlong = distanceAlong;
+        copy.ride = ride;
         return copy;
     }
 }

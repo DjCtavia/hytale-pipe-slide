@@ -15,8 +15,14 @@ public record PipeSpot(
         return distance <= SlideConfig.START_DISTANCE && !isTooHigh && !isPastEnd;
     }
 
+    /** Whether lag has taken the player so far that pushes would not bring them back in time. */
+    public boolean needsCarrier() {
+        return distance > SlideConfig.CATCH_DISTANCE;
+    }
+
+    /** Whether something other than lag took the player away, or the pipe is over. */
     public boolean endsSlide() {
-        return distance > SlideConfig.FALL_OFF_DISTANCE || isPastEnd;
+        return distance > SlideConfig.AWAY_DISTANCE || isPastEnd;
     }
 
     public boolean isCarriedByPipe() {

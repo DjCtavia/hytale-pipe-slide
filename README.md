@@ -23,7 +23,7 @@ And in first person:
 - **Gain speed.** From 6 up to 18 blocks per second, and you keep it in corners and on slopes.
 - **Jump off when you want.** You keep your momentum. Land on a pipe and you slide again.
 - **Play together.** Several players can slide on the same pipe without bumping into each other.
-- **Made for real connections.** Tested up to 200 ms of simulated lag.
+- **Made for real connections.** When lag would throw you off, the mod catches you and takes you along the pipe.
 
 ## Play
 
@@ -103,7 +103,7 @@ The numbers that keep players on the pipe are in [`SlideConfig.java`](src/main/j
 
 ## Debug a slide
 
-The mod writes nothing to the server log by default. While developing, type this in the server console to see when each slide starts and ends, and the player's ping:
+The mod writes nothing to the server log by default. While developing, type this in the server console to see when each slide starts and ends, when lag throws a player off and they are caught, and the player's ping:
 
 ```text
 log PipeSlide --level=FINE
@@ -117,19 +117,22 @@ When a player touches a pipe, the server follows the connected blocks and turns 
 
 A push takes time to reach the player, so it is aimed at where they *will* be, not where they are. That is what keeps them on the pipe in a corner, even with lag.
 
+When the lag changes suddenly, the aim is wrong and the player goes too wide. More than 2.5 blocks from the pipe, they become the passenger of an invisible entity, which the server moves along the pipe to the end of the slide. Lag cannot take a passenger off. The next slide starts with pushes again, because jumps and the camera feel better with them.
+
 | To read about | Open |
 |---|---|
 | Finding the path | [`ConnectedPipes`](src/main/java/dev/pipeslide/ConnectedPipes.java), [`PathPoints`](src/main/java/dev/pipeslide/PathPoints.java) |
 | Starting a slide | [`PipeSlideStartSystem`](src/main/java/dev/pipeslide/PipeSlideStartSystem.java) |
 | Jumping off | [`JumpKey`](src/main/java/dev/pipeslide/JumpKey.java), [`JumpWatchSystem`](src/main/java/dev/pipeslide/JumpWatchSystem.java) |
 | Pushing the player | [`PipeSlideSystem`](src/main/java/dev/pipeslide/PipeSlideSystem.java), [`RecentPushes`](src/main/java/dev/pipeslide/RecentPushes.java) |
+| Catching a player that lag threw off | [`Carrier`](src/main/java/dev/pipeslide/Carrier.java), [`RideSystem`](src/main/java/dev/pipeslide/RideSystem.java) |
 | Turning the body and head | [`SlidePose`](src/main/java/dev/pipeslide/SlidePose.java), [`HeadTurn`](src/main/java/dev/pipeslide/HeadTurn.java) |
 | Testing with lag | [Fake lag guide](docs/fake-lag.md) |
 
 ## Known limits
 
-- With a ping above 500 ms, slides stop and new ones do not start.
-- A sudden lag spike can still throw a player off in a corner.
+- When lag throws a player off, they see themselves jump back to the pipe. For the rest of that slide, their camera is a little lower and a jump starts later. With a ping above 500 ms, every slide is like this.
+- A player thrown off close to another part of the same track can go on from there.
 - A slide only follows pipes in a loaded part of the world. There is no other limit to the length of a track.
 - In third person, you see your own body turn with the camera. Other players see it stay along the pipe.
 

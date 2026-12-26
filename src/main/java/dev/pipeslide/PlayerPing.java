@@ -23,7 +23,7 @@ public final class PlayerPing {
         return seconds(ping.getPingMetricSet().getAverage(PacketHandler.PingInfo.ONE_SECOND_INDEX));
     }
 
-    static boolean isTooSlowToSlide(double roundTripSeconds) {
+    static boolean isTooSlowToPush(double roundTripSeconds) {
         return roundTripSeconds > SlideConfig.MAX_ROUND_TRIP_SECONDS;
     }
 

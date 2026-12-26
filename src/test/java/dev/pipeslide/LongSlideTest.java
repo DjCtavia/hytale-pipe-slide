@@ -143,7 +143,9 @@ class LongSlideTest {
             position.add(spot.toPipe()).add(new Vector3d(spot.direction()).mul(BLOCKS_PER_TICK));
             covered += BLOCKS_PER_TICK;
         }
-        assertFalse(slide.follow(position).endsSlide());
+        PipeSpot last = slide.follow(position);
+        assertFalse(last.endsSlide());
+        assertFalse(last.needsCarrier());
         return covered;
     }
 }

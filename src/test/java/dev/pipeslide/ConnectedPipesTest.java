@@ -61,6 +61,37 @@ class ConnectedPipesTest {
         assertPoints(pointsFrom(1, 0, 0, new Vector3i(-1, 0, 0)), goingUp.reversed().toArray(Vector3d[]::new));
     }
 
+    // A track that ends against the side of a slope whose low end leads nowhere: only the way up goes on.
+    @Test
+    void aPlayerWhoLooksAcrossAPipeTakesTheWayThatGoesOn() {
+        place(0, 0, 0, PipeSides.SLOPE, Rotation.None);
+        place(0, 1, -1, PipeSides.STRAIGHT, Rotation.None);
+        Vector3i northAndUp = new Vector3i(0, 1, -1);
+
+        assertEquals(northAndUp, startSide(new Vector3d(1, 0, 0.3)));
+        assertEquals(northAndUp, startSide(new Vector3d(1, 0, -0.3)));
+        assertEquals(northAndUp, startSide(new Vector3d(0.3, -0.9, 0.1)));
+    }
+
+    @Test
+    void aPlayerWhoLooksAtTheEndOfATrackHeadsForIt() {
+        place(0, 0, 0, PipeSides.STRAIGHT, Rotation.None);
+        place(0, 0, -1, PipeSides.STRAIGHT, Rotation.None);
+
+        assertEquals(SOUTH, startSide(new Vector3d(0.5, 0, 0.8)));
+        assertEquals(SOUTH, startSide(new Vector3d(0, -0.95, 0.2)));
+    }
+
+    @Test
+    void whereBothWaysGoOnTheLookDecides() {
+        place(0, 0, 1, PipeSides.STRAIGHT, Rotation.None);
+        place(0, 0, 0, PipeSides.STRAIGHT, Rotation.None);
+        place(0, 0, -1, PipeSides.STRAIGHT, Rotation.None);
+
+        assertEquals(SOUTH, startSide(new Vector3d(1, 0, 0.1)));
+        assertEquals(NORTH, startSide(new Vector3d(1, 0, -0.1)));
+    }
+
     // Two blocks of a diagonal only touch by a corner.
     @Test
     void aDiagonalIsOneStraightLineBetweenTwoHalfTurns() {
@@ -277,6 +308,10 @@ class ConnectedPipesTest {
     private void place(int x, int y, int z, String shape, Rotation yaw, double barTop) {
         pipes.put(new Vector3i(x, y, z),
                 PipeSides.of(shape, RotationTuple.of(yaw, Rotation.None), barTop, 0));
+    }
+
+    private Vector3ic startSide(Vector3d look) {
+        return ConnectedPipes.startSide(new Vector3i(), look, block -> pipes.getOrDefault(block, PipeSides.NONE));
     }
 
     private void placeCutCorner(int x, int y, int z, Rotation yaw) {

@@ -46,13 +46,19 @@ class PipeSpotTest {
     }
 
     @Test
-    void aSlideGoesOnWithinTheFallOffDistance() {
-        assertFalse(spotAt(5, 0, 2).endsSlide());
+    void pushesAreEnoughForAPlayerWhoGoesALittleWide() {
+        assertFalse(spotAt(5, 0, 2).needsCarrier());
     }
 
     @Test
-    void aSlideEndsWhenThePlayerIsKnockedOff() {
-        assertTrue(spotAt(5, 0, 3).endsSlide());
+    void aPlayerWhomLagThrowsOffIsCaughtAndKeepsSliding() {
+        assertTrue(spotAt(5, 0, 3).needsCarrier());
+        assertFalse(spotAt(5, 0, 14).endsSlide());
+    }
+
+    @Test
+    void aSlideEndsWhenThePlayerIsTakenFarAway() {
+        assertTrue(spotAt(5, 0, 33).endsSlide());
     }
 
     @Test

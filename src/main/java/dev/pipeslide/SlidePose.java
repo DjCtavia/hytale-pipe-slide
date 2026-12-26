@@ -25,7 +25,7 @@ final class SlidePose {
     /** Turns the body and the head one step further. Both rotations are changed. */
     void update(Rotation3f body, Rotation3f head, Vector3dc pipeDirection, double dtSeconds) {
         // The client only sends its look when it changes: otherwise this is still the one shown last.
-        if (!isStarted || head.yaw() != shownYaw || head.pitch() != shownPitch) {
+        if (!isShown(head)) {
             lookYaw = head.yaw();
             lookPitch = head.pitch();
         }
@@ -46,9 +46,18 @@ final class SlidePose {
         head.setPitch(shownPitch);
     }
 
+    /** Where the player really looks, and not the head the others see. */
+    float lookYaw(Rotation3f head) {
+        return isShown(head) ? lookYaw : head.yaw();
+    }
+
+    private boolean isShown(Rotation3f head) {
+        return isStarted && head.yaw() == shownYaw && head.pitch() == shownPitch;
+    }
+
     /** Gives the player's real look back, so that the next slide starts the way they look. */
     void restoreLook(Rotation3f head) {
-        if (isStarted && head.yaw() == shownYaw && head.pitch() == shownPitch) {
+        if (isShown(head)) {
             head.setYaw(lookYaw);
             head.setPitch(lookPitch);
         }

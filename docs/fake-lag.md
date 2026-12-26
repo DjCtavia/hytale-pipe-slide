@@ -79,3 +79,7 @@ ping localhost
 ```
 
 The time shown should be close to the round trip in the table. With lag off, it should be under 1 ms.
+
+## Make the lag come and go
+
+A steady lag rarely throws a player off, but a sudden change does. Turn the lag on and off during a slide, just before a corner. With the [debug log](../README.md#debug-a-slide), a line with `caught` shows each time the mod takes a player back to the pipe.

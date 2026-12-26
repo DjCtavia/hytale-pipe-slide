@@ -57,7 +57,7 @@ public final class PipePath {
             search(position, from - length, to - length, nearest);
         }
         // Not there: after a lag spike, many positions can arrive at once.
-        boolean isLost = nearest.distanceSquared > SlideConfig.FALL_OFF_DISTANCE * SlideConfig.FALL_OFF_DISTANCE;
+        boolean isLost = nearest.distanceSquared > SlideConfig.CATCH_DISTANCE * SlideConfig.CATCH_DISTANCE;
         return isLost ? nearest(position) : spotAt(nearest, position);
     }
 

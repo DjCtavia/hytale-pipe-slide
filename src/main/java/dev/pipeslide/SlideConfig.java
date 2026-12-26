@@ -28,10 +28,16 @@ public final class SlideConfig {
     public static final double JUMP_COOLDOWN_SECONDS = 0.2;
 
     /**
-     * Distance from the pipe at which a slide ends, in blocks. Leaves room to come back after going wide
-     * in a corner: when the round trip jumped from 0.21 to 0.35 s there, the player went 1.5 blocks wide.
+     * Distance from the pipe at which a player is caught by a carrier, in blocks. Leaves room to come back after
+     * going wide in a corner: when the round trip jumped from 0.21 to 0.35 s there, the player went 1.5 blocks wide.
      */
-    public static final double FALL_OFF_DISTANCE = 2.5;
+    public static final double CATCH_DISTANCE = 2.5;
+
+    /**
+     * Distance from the pipe at which a slide ends, in blocks: something other than lag took the player away. At
+     * the highest speed, a player goes straight on for more than a second before they are this far.
+     */
+    public static final double AWAY_DISTANCE = 32;
 
     /**
      * How far around the expected spot a sliding player is looked for, in blocks along the pipe. They move
@@ -40,8 +46,8 @@ public final class SlideConfig {
     public static final double SEARCH_REACH = 4;
 
     /**
-     * Longest round trip with which a player can slide, in seconds. Beyond it, late pushes keep moving
-     * the player long after they have left the pipe.
+     * Longest round trip with which a player is pushed, in seconds. Beyond it, late pushes keep moving
+     * the player long after they have left the pipe, so they are carried.
      */
     public static final double MAX_ROUND_TRIP_SECONDS = 0.5;
 
@@ -62,6 +68,15 @@ public final class SlideConfig {
 
     /** Pushes remembered at most: 2 seconds at 30 ticks per second. */
     public static final int MAX_RECENT_PUSHES = 60;
+
+    /** From the middle of a player to just past the front of their body, in blocks. */
+    public static final double BODY_REACH = 0.5;
+
+    /**
+     * Where a block across the pipe is looked for, in blocks above the feet: each half block a player fills. Lower,
+     * they step over it.
+     */
+    static final double[] BODY_HEIGHTS = {0.6, 1.1, 1.6};
 
     // Resistances of a push: the closer to 1, the longer the client keeps the pushed velocity.
 
