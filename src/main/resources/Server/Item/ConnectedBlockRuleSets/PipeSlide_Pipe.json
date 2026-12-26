@@ -68,18 +68,416 @@
   "Patterns": [
     {
       "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "Shape",
+            "ShapeId": "Corner"
+          },
+          {
+            "Type": "FaceTag",
+            "FaceTags": {
+              "South": [
+                "PipeSlideConnection"
+              ],
+              "East": [
+                "PipeSlideConnection"
+              ]
+            },
+            "MatchType": "All"
+          }
+        ]
+      },
+      "RotationTransforms": [
+        {}
+      ],
+      "Output": {
+        "ShapeId": "Corner"
+      },
+      "TransformRulesWithOrientation": true
+    },
+    {
+      "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "Shape",
+            "ShapeId": "Slope"
+          },
+          {
+            "Type": "FaceTag",
+            "PositionOffset": {
+              "X": 0,
+              "Y": 1,
+              "Z": 0
+            },
+            "FaceTags": {
+              "North": [
+                "PipeSlideConnection"
+              ]
+            },
+            "MatchType": "All"
+          }
+        ]
+      },
+      "RotationTransforms": [
+        {}
+      ],
+      "Output": {
+        "ShapeId": "Slope"
+      },
+      "TransformRulesWithOrientation": true
+    },
+    {
+      "Rule": {
         "Type": "FaceTag",
-        "PositionOffset": {
-          "X": 0,
-          "Y": 1,
-          "Z": 0
-        },
         "FaceTags": {
           "North": [
+            "PipeSlideConnection"
+          ],
+          "South": [
             "PipeSlideConnection"
           ]
         },
         "MatchType": "All"
+      },
+      "RotationTransforms": [
+        {}
+      ],
+      "Output": {
+        "ShapeId": "Straight"
+      },
+      "TransformRulesWithOrientation": true
+    },
+    {
+      "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal"
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft"
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight"
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope"
+                }
+              ]
+            }
+          },
+          {
+            "Type": "FaceTag",
+            "PositionOffset": {
+              "X": 0,
+              "Y": 1,
+              "Z": 0
+            },
+            "FaceTags": {
+              "North": [
+                "PipeSlideConnection"
+              ]
+            },
+            "MatchType": "All"
+          }
+        ]
+      },
+      "RotationTransforms": [
+        {},
+        {
+          "Yaw": "OneEighty"
+        }
+      ],
+      "Output": {
+        "ShapeId": "Slope"
+      },
+      "TransformRulesWithOrientation": true
+    },
+    {
+      "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "Not",
+            "Rule": {
+              "Type": "Or",
+              "Rules": [
+                {
+                  "Type": "Shape",
+                  "ShapeId": "Diagonal"
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnLeft"
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "HalfTurnRight"
+                },
+                {
+                  "Type": "Shape",
+                  "ShapeId": "DiagonalSlope"
+                }
+              ]
+            }
+          },
+          {
+            "Type": "FaceTag",
+            "FaceTags": {
+              "South": [
+                "PipeSlideConnection"
+              ],
+              "East": [
+                "PipeSlideConnection"
+              ]
+            },
+            "MatchType": "All"
+          }
+        ]
+      },
+      "RotationTransforms": [
+        {},
+        {
+          "Yaw": "Ninety"
+        }
+      ],
+      "Output": {
+        "ShapeId": "Corner"
+      },
+      "TransformRulesWithOrientation": true
+    },
+    {
+      "Rule": {
+        "Type": "And",
+        "Rules": [
+          {
+            "Type": "FaceTag",
+            "PositionOffset": {
+              "X": 0,
+              "Y": 1,
+              "Z": 0
+            },
+            "FaceTags": {
+              "North": [
+                "PipeSlideConnection"
+              ]
+            },
+            "MatchType": "All"
+          },
+          {
+            "Type": "Or",
+            "Rules": [
+              {
+                "Type": "FaceTag",
+                "FaceTags": {
+                  "South": [
+                    "PipeSlideConnection"
+                  ]
+                },
+                "MatchType": "All"
+              },
+              {
+                "Type": "And",
+                "Rules": [
+                  {
+                    "Type": "Not",
+                    "Rule": {
+                      "Type": "Or",
+                      "Rules": [
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "Straight",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": 0,
+                            "Z": 1
+                          }
+                        },
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "Corner",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": 0,
+                            "Z": 1
+                          }
+                        },
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "Slope",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": 0,
+                            "Z": 1
+                          }
+                        },
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "Diagonal",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": 0,
+                            "Z": 1
+                          }
+                        },
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "HalfTurnLeft",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": 0,
+                            "Z": 1
+                          }
+                        },
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "HalfTurnRight",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": 0,
+                            "Z": 1
+                          }
+                        },
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "DiagonalSlope",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": 0,
+                            "Z": 1
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "Type": "Not",
+                    "Rule": {
+                      "Type": "Or",
+                      "Rules": [
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "Straight",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": -1,
+                            "Z": 0
+                          }
+                        },
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "Corner",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": -1,
+                            "Z": 0
+                          }
+                        },
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "Slope",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": -1,
+                            "Z": 0
+                          }
+                        },
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "Diagonal",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": -1,
+                            "Z": 0
+                          }
+                        },
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "HalfTurnLeft",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": -1,
+                            "Z": 0
+                          }
+                        },
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "HalfTurnRight",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": -1,
+                            "Z": 0
+                          }
+                        },
+                        {
+                          "Type": "Shape",
+                          "ShapeId": "DiagonalSlope",
+                          "PositionOffset": {
+                            "X": 0,
+                            "Y": -1,
+                            "Z": 0
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "Type": "Or",
+                    "Rules": [
+                      {
+                        "Type": "Shape",
+                        "ShapeId": "Slope",
+                        "PositionOffset": {
+                          "X": 0,
+                          "Y": -1,
+                          "Z": 1
+                        },
+                        "AllowedRotations": {
+                          "Yaw": "None"
+                        }
+                      },
+                      {
+                        "Type": "Shape",
+                        "ShapeId": "Straight",
+                        "PositionOffset": {
+                          "X": 0,
+                          "Y": -1,
+                          "Z": 1
+                        },
+                        "AllowedRotations": {
+                          "Yaw": "None"
+                        }
+                      },
+                      {
+                        "Type": "Shape",
+                        "ShapeId": "Straight",
+                        "PositionOffset": {
+                          "X": 0,
+                          "Y": -1,
+                          "Z": 1
+                        },
+                        "AllowedRotations": {
+                          "Yaw": "OneEighty"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "RotationTransforms": [
         {
@@ -2420,6 +2818,51 @@
       ],
       "Output": {
         "ShapeId": "HalfTurnLeft"
+      }
+    },
+    {
+      "Rule": {
+        "Type": "FaceTag",
+        "FaceTags": {
+          "North": [
+            "PipeSlideConnection"
+          ]
+        },
+        "MatchType": "All"
+      },
+      "RotationTransforms": [
+        {},
+        {
+          "Yaw": "OneEighty"
+        }
+      ],
+      "Output": {
+        "ShapeId": "Straight"
+      },
+      "TransformRulesWithOrientation": true
+    },
+    {
+      "Rule": {
+        "Type": "FaceTag",
+        "PositionOffset": {
+          "X": 0,
+          "Y": 1,
+          "Z": 0
+        },
+        "FaceTags": {
+          "North": [
+            "PipeSlideConnection"
+          ]
+        },
+        "MatchType": "All"
+      },
+      "RotationTransforms": [
+        {
+          "Yaw": "All"
+        }
+      ],
+      "Output": {
+        "ShapeId": "Slope"
       }
     },
     {

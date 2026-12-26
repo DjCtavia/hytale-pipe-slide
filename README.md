@@ -133,6 +133,7 @@ When the lag changes suddenly, the aim is wrong and the player goes too wide. Mo
 
 - When lag throws a player off, they see themselves jump back to the pipe. For the rest of that slide, their camera is a little lower and a jump starts later. With a ping above 500 ms, every slide is like this.
 - A player thrown off close to another part of the same track can go on from there.
+- A pipe joins two others, never three. Where more of them meet, turn the pipe with **R** before you place it to choose which ones. A slope cannot turn: put the corner on the flat block after it.
 - A slide only follows pipes in a loaded part of the world. There is no other limit to the length of a track.
 - In third person, you see your own body turn with the camera. Other players see it stay along the pipe.
 

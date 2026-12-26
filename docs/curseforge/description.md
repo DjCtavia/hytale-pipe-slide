@@ -42,6 +42,8 @@ Works with Hytale **0.8**.
 
 ## Good to know
 
+- A pipe joins two others, never three. Where more of them meet, press **R** before you place it to choose which ones.
+- A slope cannot turn: put the corner on the next block.
 - If your connection is bad, you may see yourself jump back to the pipe, but you stay on it.
 - In third person, your own body turns with the camera. Other players see you stay in line with the pipe.
 

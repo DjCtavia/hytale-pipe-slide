@@ -2,8 +2,14 @@
 
     python tools/connection_rules.py
 
+The first pattern that fits wins, in this order:
+1. a pipe that joins two others keeps its shape, so that a new pipe beside it never takes one of them;
+2. a pipe being placed follows the way the player turned it (R key), when it can join another pipe that way;
+3. a shape that joins two pipes, whatever its rotation;
+4. a shape that joins only one.
+
 Diagonal pipes meet by the corner of their blocks, where the game has no face to put a tag on. So their rules look
-at the shape and the rotation of the pipe on the other side of the corner. The first pattern that fits wins.
+at the shape and the rotation of the pipe on the other side of the corner.
 """
 import json
 
@@ -16,6 +22,9 @@ PIPES = ["Straight", "Corner", "Slope", *DIAGONALS]
 EVERY_TURN = [{"Yaw": "All"}]
 # A shape that is the same from both ends.
 HALF_THE_TURNS = [{}, {"Yaw": "Ninety"}]
+AS_IT_IS = [{}]
+OR_BACKWARDS = [{}, {"Yaw": "OneEighty"}]
+OR_THE_NEXT_TURN = [{}, {"Yaw": "Ninety"}]
 
 
 def both(*rules):
@@ -83,8 +92,25 @@ def pattern(rules, turns, result):
             "Output": {"ShapeId": result}}
 
 
+def as_turned(rules, result, turns=AS_IT_IS):
+    """The turns are counted from the rotation the pipe has. One being placed has the rotation the player gave it."""
+    return pattern(rules, turns, result) | {"TransformRulesWithOrientation": True}
+
+
+# The game places a pipe as a straight one before it looks at the rules, and shows its preview with no pipe there.
+NOT_A_DIAGONAL = {"Type": "Not", "Rule": any_of(*[shape(name) for name in DIAGONALS])}
+SLOPE_UP = tagged("North", above=True)
+
 PATTERNS = [
-    pattern([tagged("North", above=True)], EVERY_TURN, "Slope"),
+    # 1. Those that join two pipes already. A slope was chosen for the pipe above it: that one is enough.
+    as_turned([shape("Corner"), tagged("South", "East")], "Corner"),
+    as_turned([shape("Slope"), SLOPE_UP], "Slope"),
+    # 2. The way the player turned it. The first one also keeps the straight pipes that join two others.
+    as_turned([tagged("North", "South")], "Straight"),
+    as_turned([NOT_A_DIAGONAL, SLOPE_UP], "Slope", OR_BACKWARDS),
+    as_turned([NOT_A_DIAGONAL, tagged("South", "East")], "Corner", OR_THE_NEXT_TURN),
+    # 3. Two pipes.
+    pattern([SLOPE_UP, any_of(tagged("South"), both(*SLOPE_FROM_BELOW))], EVERY_TURN, "Slope"),
     pattern([tagged("North", "South")], HALF_THE_TURNS, "Straight"),
     pattern([tagged("South", "East")], EVERY_TURN, "Corner"),
     pattern(NORTH_EAST + SOUTH_WEST, HALF_THE_TURNS, "Diagonal"),
@@ -93,6 +119,9 @@ PATTERNS = [
     pattern([tagged("South"), *NORTH_WEST], EVERY_TURN, "HalfTurnLeft"),
     pattern(SLOPE_FROM_BELOW + NORTH_EAST, EVERY_TURN, "HalfTurnRight"),
     pattern(SLOPE_FROM_BELOW + NORTH_WEST, EVERY_TURN, "HalfTurnLeft"),
+    # 4. One pipe.
+    as_turned([tagged("North")], "Straight", OR_BACKWARDS),
+    pattern([SLOPE_UP], EVERY_TURN, "Slope"),
     pattern([tagged("North")], EVERY_TURN, "Straight"),
     pattern(NORTH_EAST, EVERY_TURN, "Diagonal"),
     pattern(NORTH_EAST_ABOVE, EVERY_TURN, "DiagonalSlope"),
