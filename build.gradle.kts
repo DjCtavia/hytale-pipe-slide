@@ -64,6 +64,35 @@ tasks.named<Jar>("jar") {
     archiveVersion.set(project.property("version").toString())
 }
 
+// The tools for development: see tools/README.md. They never ship with the mod.
+val screenshots = sourceSets.create("screenshots") {
+    java.setSrcDirs(listOf("tools/screenshots/java"))
+    resources.setSrcDirs(listOf("tools/screenshots/resources"))
+    compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
+}
+
+tasks.register<Jar>("screenshotsJar") {
+    description = "Builds the tool that takes the screenshots."
+    from(screenshots.output)
+    archiveBaseName.set("PipeSlideScreenshots")
+    archiveVersion.set("")
+    destinationDirectory.set(layout.buildDirectory.dir("tools"))
+}
+
+val circuitPath = sourceSets.create("circuitPath") {
+    java.setSrcDirs(listOf("tools/circuit-path"))
+    compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
+    runtimeClasspath += compileClasspath
+}
+
+tasks.register<JavaExec>("circuitPath") {
+    description = "Writes the path of a player on the circuit of the photos, for tools/plan_camera.py."
+    classpath = circuitPath.runtimeClasspath
+    mainClass.set("dev.pipeslide.CircuitPath")
+    args("tools/screenshots/resources/Server/Prefabs/PipeSlideScreenshots/Circuit.prefab.json",
+            "build/tools/land/path.txt")
+}
+
 // Uncomment if you are using IntelliJ.
 // idea {
 //     module {

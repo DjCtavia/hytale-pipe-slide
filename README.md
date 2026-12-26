@@ -2,9 +2,16 @@
 
 A mod for the game [Hytale](https://hytale.com): build pipes, jump on, and slide along them.
 
-![A player keeping their balance on a pipe, at four moments of the animation](docs/images/balance.png)
+![A player sliding along a pipe above a river](docs/images/slide.webp)
 
-*Simplified drawing of the slide animation, not a screenshot.*
+| | |
+|---|---|
+| ![Sliding down a cliff](docs/images/slide-cliff.jpg) | ![Sliding over a river in the evening](docs/images/slide-evening.jpg) |
+| ![Keeping balance on a pipe by day](docs/images/slide-day.jpg) | ![A long circuit that glows at night](docs/images/circuit-night.jpg) |
+
+And in first person:
+
+![The view of a sliding player](docs/images/first-person.webp)
 
 ## What it does
 
@@ -60,6 +67,10 @@ You only need [Java 25](https://adoptium.net/). On Windows, write `gradlew.bat` 
 ```
 
 The first time, the server may ask you to sign in to your Hytale account. Then join `localhost` from the game.
+
+## Tools
+
+[`tools`](tools/README.md) holds what helped make this mod: a camera that films it by itself, a server that checks the assets, a player animation made of code, and more. Take what gives you ideas.
 
 ## Tests
 
