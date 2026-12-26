@@ -64,9 +64,10 @@ public final class PipeSlideStartSystem extends EntityTickingSystem<EntityStore>
             return;
         }
         PipeTrack track = PipeTrack.from(pipe, side, block -> PlacedPipes.sidesAt(block, chunks));
-        double speed = SlideSpeed.startSpeed(playerVelocity.dot(startSpot.direction()));
+        SlideSettings settings = SlideSettings.of(store.getExternalData().getWorld());
+        double speed = SlideSpeed.startSpeed(playerVelocity.dot(startSpot.direction()), settings);
         Ref<EntityStore> entity = chunk.getReferenceTo(index);
-        commandBuffer.addComponent(entity, PipeSlide.TYPE, new PipeSlide(track, speed));
+        commandBuffer.addComponent(entity, PipeSlide.TYPE, new PipeSlide(track, speed, settings));
         SlideAnimation.start(entity, commandBuffer);
         WalkingKeys.disable(player, chunk.getComponent(index, MovementManager.getComponentType()));
         PipeSlidePlugin.DEBUG_LOG.atFine().log("Slide of %s started on a pipe of %.1f blocks "

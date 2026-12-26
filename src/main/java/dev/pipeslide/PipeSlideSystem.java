@@ -58,8 +58,7 @@ public final class PipeSlideSystem extends EntityTickingSystem<EntityStore> {
         }
 
         slide.pipeDirection().set(spot.direction());
-        slide.setSpeedBlocksPerSecond(
-                SlideSpeed.nextSpeed(slide.speedBlocksPerSecond(), dtSeconds, SlideConfig.MAX_SPEED));
+        slide.speedUp(dtSeconds);
         // The push arrives late, so it is aimed from where the player will be by then.
         PipeSpot aimSpot = slide.aim(transform.getPosition());
         Vector3d push = aimSpot.slideVelocity(slide.speedBlocksPerSecond(), slide.pushVelocity());

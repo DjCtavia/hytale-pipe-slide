@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.core.modules.entity.teleport.Teleport;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import dev.pipeslide.SlideConfig;
+import dev.pipeslide.SlideSettings;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.Set;
@@ -158,7 +158,7 @@ final class PhotoSession {
         if (shot.isByPlayer()) {
             along = circuit.nearest(position());
         } else if (shot.isVideo()) {
-            along += SlideConfig.MAX_SPEED * dtSeconds;
+            along += SlideSettings.DEFAULT.maxSpeed() * dtSeconds;
             slider.moveTo(circuit, along);
         }
         if (shot.isVideo()) {

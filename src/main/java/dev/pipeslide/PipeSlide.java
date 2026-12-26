@@ -14,6 +14,7 @@ public final class PipeSlide implements Component<EntityStore> {
     /** Set by the plugin's setup. */
     public static ComponentType<EntityStore, PipeSlide> TYPE;
 
+    private final SlideSettings settings;
     private PipeTrack track;
     private double speedBlocksPerSecond;
     private double distanceAlong;
@@ -30,11 +31,14 @@ public final class PipeSlide implements Component<EntityStore> {
     private final Vector3d pipeDirection;
     private final SlidePose pose = new SlidePose();
 
-    PipeSlide(PipeTrack track, double speedBlocksPerSecond) {
-        this(track, speedBlocksPerSecond, new RecentPushes(SlideConfig.MAX_RECENT_PUSHES));
+    /** @param settings those of the world as the slide starts: it keeps them to its end */
+    PipeSlide(PipeTrack track, double speedBlocksPerSecond, SlideSettings settings) {
+        this(track, speedBlocksPerSecond, settings, new RecentPushes(SlideConfig.MAX_RECENT_PUSHES));
     }
 
-    private PipeSlide(PipeTrack track, double speedBlocksPerSecond, RecentPushes recentPushes) {
+    private PipeSlide(PipeTrack track, double speedBlocksPerSecond, SlideSettings settings,
+            RecentPushes recentPushes) {
+        this.settings = settings;
         this.track = track;
         this.speedBlocksPerSecond = speedBlocksPerSecond;
         this.recentPushes = recentPushes;
@@ -62,8 +66,8 @@ public final class PipeSlide implements Component<EntityStore> {
         return speedBlocksPerSecond;
     }
 
-    public void setSpeedBlocksPerSecond(double speedBlocksPerSecond) {
-        this.speedBlocksPerSecond = speedBlocksPerSecond;
+    void speedUp(double dtSeconds) {
+        speedBlocksPerSecond = SlideSpeed.nextSpeed(speedBlocksPerSecond, dtSeconds, settings);
     }
 
     /** Whether the known pipes end soon. A closed ring never ends. */
@@ -154,7 +158,7 @@ public final class PipeSlide implements Component<EntityStore> {
     @Override
     public Component<EntityStore> clone() {
         // A track never changes once built, so both copies can share it.
-        PipeSlide copy = new PipeSlide(track, speedBlocksPerSecond, recentPushes.copy());
+        PipeSlide copy = new PipeSlide(track, speedBlocksPerSecond, settings, recentPushes.copy());
         copy.distanceAlong = distanceAlong;
         return copy;
     }

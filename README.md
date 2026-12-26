@@ -95,14 +95,9 @@ A build on your computer is always version 0.0.0.
 
 ## Change how it feels
 
-The main numbers are in [`SlideConfig.java`](src/main/java/dev/pipeslide/SlideConfig.java):
+An asset pack can change how fast slides start, speed up and go, without Java. See [the guide](docs/change-the-speed.md).
 
-| Setting | Value | Meaning |
-|---|---|---|
-| `START_SPEED` | 6 | Slowest speed at the start, in blocks per second |
-| `ACCELERATION` | 4 | Speed gained each second |
-| `MAX_SPEED` | 18 | Fastest speed, in blocks per second |
-| `CENTRE_PULL` | 6 | How strongly you are brought back to the middle of the pipe |
+The numbers that keep players on the pipe are in [`SlideConfig.java`](src/main/java/dev/pipeslide/SlideConfig.java).
 
 ## Debug a slide
 

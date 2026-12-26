@@ -124,7 +124,8 @@ class LongSlideTest {
 
     private PipeSlide startAtOrigin() {
         position.set(0.5, 0.64, 0);
-        return new PipeSlide(PipeTrack.from(new Vector3i(), SOUTH, this::sidesAt), SlideConfig.MAX_SPEED);
+        return new PipeSlide(PipeTrack.from(new Vector3i(), SOUTH, this::sidesAt),
+                SlideSettings.DEFAULT.maxSpeed(), SlideSettings.DEFAULT);
     }
 
     /** Slides until the end or for a distance, and returns the distance covered. */

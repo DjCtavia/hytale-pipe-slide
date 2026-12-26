@@ -63,7 +63,7 @@ public final class CircuitPath {
     private static String lap(Map<Vector3ic, PipeSides> pipes) {
         PipeSlide slide = new PipeSlide(
                 PipeTrack.from(FIRST_PIPE, EAST, block -> pipes.getOrDefault(block, PipeSides.NONE)),
-                SlideConfig.MAX_SPEED);
+                SlideSettings.DEFAULT.maxSpeed(), SlideSettings.DEFAULT);
         Vector3d start = new Vector3d(0.5, BAR_TOP, 0.5);
         Vector3d position = new Vector3d(start);
         StringBuilder points = new StringBuilder();

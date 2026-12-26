@@ -1,6 +1,7 @@
 package dev.pipeslide;
 
 import com.hypixel.hytale.logger.HytaleLogger;
+import com.hypixel.hytale.server.core.asset.type.gameplay.GameplayConfig;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import com.hypixel.hytale.server.core.universe.world.connectedblocks.ConnectedBlockRuleSet;
@@ -20,6 +21,8 @@ public class PipeSlidePlugin extends JavaPlugin {
     protected void setup() {
         // Before the blocks are read, so that their assets can use it.
         getCodecRegistry(ConnectedBlockRuleSet.CODEC).register(PipeRuleSet.TYPE, PipeRuleSet.class, PipeRuleSet.CODEC);
+        getCodecRegistry(GameplayConfig.PLUGIN_CODEC)
+                .register(SlideSettings.class, SlideSettings.SECTION, SlideSettings.CODEC);
         // No codec, so a slide is never saved to disk. The supplier is unused: a slide needs a path.
         PipeSlide.TYPE = getEntityStoreRegistry().registerComponent(PipeSlide.class, () -> {
             throw new UnsupportedOperationException("A PipeSlide can only be created with a path");

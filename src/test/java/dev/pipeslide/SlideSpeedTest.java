@@ -27,26 +27,26 @@ class SlideSpeedTest {
 
     @Test
     void comesBackDownToTheLimit() {
-        double speed = SlideSpeed.nextSpeed(25, TICK_SECONDS, 18);
+        double speed = SlideSpeed.nextSpeed(25, TICK_SECONDS, SlideSettings.DEFAULT);
 
         assertEquals(18, speed, TOLERANCE);
     }
 
     @Test
     void aSlideStartsAtTheSpeedThePlayerAlreadyHas() {
-        assertEquals(12, SlideSpeed.startSpeed(12), TOLERANCE);
+        assertEquals(12, SlideSpeed.startSpeed(12, SlideSettings.DEFAULT), TOLERANCE);
     }
 
     @Test
     void theStartSpeedStaysBetweenTheSlowestAndFastestSlide() {
-        assertEquals(6, SlideSpeed.startSpeed(-10), TOLERANCE);
-        assertEquals(18, SlideSpeed.startSpeed(30), TOLERANCE);
+        assertEquals(6, SlideSpeed.startSpeed(-10, SlideSettings.DEFAULT), TOLERANCE);
+        assertEquals(18, SlideSpeed.startSpeed(30, SlideSettings.DEFAULT), TOLERANCE);
     }
 
     private static double speedAfterTicks(double startSpeed, int ticks) {
         double speed = startSpeed;
         for (int tick = 0; tick < ticks; tick++) {
-            speed = SlideSpeed.nextSpeed(speed, TICK_SECONDS, 18);
+            speed = SlideSpeed.nextSpeed(speed, TICK_SECONDS, SlideSettings.DEFAULT);
         }
         return speed;
     }

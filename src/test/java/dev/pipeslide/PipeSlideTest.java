@@ -17,7 +17,7 @@ class PipeSlideTest {
     @Test
     void cloneCopiesTrackAndSpeed() {
         PipeTrack track = track(new Vector3d(0, 0, 0), new Vector3d(10, 0, 0));
-        PipeSlide slide = new PipeSlide(track, 12);
+        PipeSlide slide = new PipeSlide(track, 12, SlideSettings.DEFAULT);
         slide.recentPushes().add(new Vector3d(12, 0, 0), 0.05);
 
         PipeSlide copy = (PipeSlide) slide.clone();
@@ -33,12 +33,24 @@ class PipeSlideTest {
     @Test
     void cloneRemembersHowFarAlongThePlayerIs() {
         PipeSlide slide = new PipeSlide(track(new Vector3d(), new Vector3d(0, 0, 40),
-                new Vector3d(1, 0, 40), new Vector3d(1, 0, 0)), 12);
+                new Vector3d(1, 0, 40), new Vector3d(1, 0, 0)), 12, SlideSettings.DEFAULT);
         slide.follow(new Vector3d(1, 0, 20));
 
         PipeSlide copy = (PipeSlide) slide.clone();
 
         assertEquals(61, copy.follow(new Vector3d(0.4, 0, 20)).distanceAlong(), 1e-9);
+    }
+
+    @Test
+    void aCopyGainsSpeedLikeTheOriginal() {
+        PipeSlide slide = slide();
+        PipeSlide copy = (PipeSlide) slide.clone();
+
+        slide.speedUp(1);
+        copy.speedUp(1);
+
+        assertEquals(16, slide.speedBlocksPerSecond());
+        assertEquals(16, copy.speedBlocksPerSecond());
     }
 
     @Test
@@ -78,7 +90,7 @@ class PipeSlideTest {
     }
 
     private static PipeSlide slide() {
-        return new PipeSlide(track(new Vector3d(), new Vector3d(10, 0, 0)), 12);
+        return new PipeSlide(track(new Vector3d(), new Vector3d(10, 0, 0)), 12, SlideSettings.DEFAULT);
     }
 
     private static PipeTrack track(Vector3d... points) {

@@ -1,16 +1,7 @@
 package dev.pipeslide;
 
-/** Tuning numbers of a slide. */
+/** Tuning numbers of a slide, the same in every world. Those a world can change are in {@link SlideSettings}. */
 public final class SlideConfig {
-
-    /** Blocks per second. */
-    public static final double START_SPEED = 6;
-
-    /** Blocks per second, gained each second. */
-    public static final double ACCELERATION = 4;
-
-    /** Blocks per second. */
-    public static final double MAX_SPEED = 18;
 
     /** Per second: multiplied by the distance to the pipe, in blocks, it gives the speed back towards it. */
     public static final double CENTRE_PULL = 6;
